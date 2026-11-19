@@ -58,6 +58,7 @@ Site d'inscription pour une convention de jeu de rôle à Poitiers, organisée p
 - `TESTS.md` : Fiche de recette (version à cocher) ; `tests-melusine.csv` en est la version tableur
 - `docs/EDITION_2027_A_FAIRE.md` : Où changer chaque valeur annuelle, ce qu'il reste à fournir pour 2027, occurrences 2026 restantes, marche à suivre pour la prochaine édition
 - `migrations/010_edition_2027_config.sql` : **modèle non exécutable** (garde-fou en tête) pour mettre à jour la table `config` avec les valeurs 2027, avec son retour arrière dans `migrations/rollback/`
+- `migrations/011_purge_nominatif_2026.sql` (+ `…_nettoyage.sql`, + retour arrière) : **modèle non exécuté** de purge des données nominatives de l'édition 2026 (garde les créneaux). Procédure : `docs/PURGE_2026.md`
 - `.gitignore` : exclut le fichier de prompts personnel et les dossiers de captures d'écran (aucune capture ne se commit)
 
 ## Stack technique
