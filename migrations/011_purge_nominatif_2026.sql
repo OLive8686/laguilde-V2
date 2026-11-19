@@ -83,7 +83,7 @@ END $$;
 
 
 -- ── 2. Comptages avant, purge, comptages après, contrôles (tout dans la même transaction) ──
-CREATE TEMP TABLE purge_comptes (nom TEXT PRIMARY KEY, role TEXT, avant BIGINT, apres BIGINT) ON COMMIT DROP;
+CREATE TABLE purge_tmp.comptes (nom TEXT PRIMARY KEY, role TEXT, avant BIGINT, apres BIGINT);
 
 DO $$
 DECLARE
@@ -98,40 +98,40 @@ BEGIN
   FOREACH t IN ARRAY purgees LOOP
     IF to_regclass('public.' || t) IS NOT NULL THEN
       EXECUTE format('SELECT count(*) FROM public.%I', t) INTO n;
-      INSERT INTO purge_comptes VALUES (t, 'purgée', n, NULL);
+      INSERT INTO purge_tmp.comptes VALUES (t, 'purgée', n, NULL);
     END IF;
   END LOOP;
   FOREACH t IN ARRAY gardees LOOP
     IF to_regclass('public.' || t) IS NOT NULL THEN
       EXECUTE format('SELECT count(*) FROM public.%I', t) INTO n;
-      INSERT INTO purge_comptes VALUES (t, 'gardée', n, NULL);
+      INSERT INTO purge_tmp.comptes VALUES (t, 'gardée', n, NULL);
     END IF;
   END LOOP;
 
   -- UNE seule instruction TRUNCATE pour toutes les tables existantes (gère d'éventuelles clés étrangères entre elles)
-  SELECT string_agg(format('public.%I', nom), ', ') INTO a_vider FROM purge_comptes WHERE role = 'purgée';
+  SELECT string_agg(format('public.%I', nom), ', ') INTO a_vider FROM purge_tmp.comptes WHERE role = 'purgée';
   IF a_vider IS NULL THEN
     RAISE EXCEPTION 'Aucune table à purger trouvée : vérifier les noms de tables.';
   END IF;
   EXECUTE 'TRUNCATE TABLE ' || a_vider;
 
   -- comptages après
-  FOR t IN SELECT nom FROM purge_comptes LOOP
+  FOR t IN SELECT nom FROM purge_tmp.comptes LOOP
     EXECUTE format('SELECT count(*) FROM public.%I', t) INTO n;
-    UPDATE purge_comptes SET apres = n WHERE nom = t;
+    UPDATE purge_tmp.comptes SET apres = n WHERE nom = t;
   END LOOP;
 
   -- contrôles : tout ce qui est purgé est vide, tout ce qui est gardé n'a pas bougé
-  IF EXISTS (SELECT 1 FROM purge_comptes WHERE role = 'purgée' AND apres <> 0) THEN
+  IF EXISTS (SELECT 1 FROM purge_tmp.comptes WHERE role = 'purgée' AND apres <> 0) THEN
     RAISE EXCEPTION 'Une table purgée n''est pas vide : annulation (rien n''est modifié).';
   END IF;
-  IF EXISTS (SELECT 1 FROM purge_comptes WHERE role = 'gardée' AND apres <> avant) THEN
+  IF EXISTS (SELECT 1 FROM purge_tmp.comptes WHERE role = 'gardée' AND apres <> avant) THEN
     RAISE EXCEPTION 'Une table gardée a changé : annulation (rien n''est modifié).';
   END IF;
 END $$;
 
 -- Bilan affiché (attendu : « apres » = 0 pour les purgées ; « apres » = « avant » pour les gardées)
-SELECT role, nom, avant, apres FROM purge_comptes ORDER BY role DESC, nom;
+SELECT role, nom, avant, apres FROM purge_tmp.comptes ORDER BY role DESC, nom;
 
 COMMIT;
 
