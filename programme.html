@@ -151,7 +151,7 @@
 
 <!-- Scripts : app.js (partagé) puis code spécifique à la page programme -->
 <script src="edition.js?v=4"></script>
-<script src="app.supabase.js?v=8"></script>
+<script src="app.supabase.js?v=9"></script>
 <script>
 // =============================================================================
 // CODE SPÉCIFIQUE À LA PAGE PROGRAMME (programme.html)
@@ -728,7 +728,7 @@ function renderProgramme(items) {
 
             // Liste des inscrits à cette table (pseudos publics)
             var inscritsTable = _allInscriptions.filter(function(i) {
-                return i.creneau === item.creneau && i.jeu === item.jeu && i.statut === 'inscrit';
+                return i.creneau === item.creneau && i.jeu === item.jeu && i.statut === 'inscrit' && i.nom;   // i.nom vide = visiteur : pas de liste
             });
             var inscritsHtml = '';
             if (inscritsTable.length > 0) {

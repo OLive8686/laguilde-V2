@@ -84,7 +84,7 @@ test('les nouvelles règles sont créées AVANT la suppression des anciennes', (
 
 test('le site lit les vues publiques (et plus les tables) pour les listes publiques', () => {
   assert.match(js, /\/\* 1 \*\/ supabase\.from\('programme_public'\)/);
-  assert.match(js, /\/\* 2 \*\/ supabase\.from\('inscriptions_publiques'\)/);
+  assert.match(js, /supabase\.from\('inscriptions_publiques'\)\.select\('nom, creneau/);   // connecté : pseudos (visiteur : voir migration-009.test.js)
   assert.match(js, /\/\* 7 \*\/ supabase\.from\('repas_publics'\)/);
   assert.doesNotMatch(js, /\/\* [127] \*\/ supabase\.from\('(programme|inscriptions|repas)'\)/);
 });

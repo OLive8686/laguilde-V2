@@ -607,17 +607,42 @@ async function fetchAllData() {
 }
 
 /**
+ * Transforme des lignes de comptage ({ ..., inscrits: n }) en n lignes SANS NOM, pour que le calcul des places
+ * restantes (qui compte des lignes) fonctionne à l'identique pour un visiteur.
+ * @param {Array} lignes - Lignes de comptage renvoyées par une vue « *_comptes »
+ * @param {Function} fabrique - Construit une ligne anonyme à partir d'une ligne de comptage
+ * @returns {Array} Lignes sans nom (au plus 500 par ligne de comptage, par prudence)
+ */
+function developperComptes(lignes, fabrique) {
+    var resultat = [];
+    (lignes || []).forEach(function(l) {
+        var n = Math.min(parseInt(l.inscrits, 10) || 0, 500);
+        for (var i = 0; i < n; i++) resultat.push(fabrique(l));
+    });
+    return resultat;
+}
+
+/**
  * Implémentation réelle de fetchAllData (appelée une seule fois par page).
  */
 async function _fetchAllDataImpl() {
     try {
         // --- Requêtes publiques (pas besoin d'être connecté) ---
+        // Visiteur (non connecté) : AUCUN nom d'inscrit. Il reçoit seulement des nombres par table et par créneau
+        // (vues benevoles_comptes et inscriptions_comptes, migration 009a), transformés plus bas en lignes sans nom
+        // pour que le calcul des places restantes reste le même. Connecté : les vues avec pseudos (009b les
+        // réserve aux comptes connectés).
+        var connecte = !!(currentUser && currentUser.email);
         var queries = [
             /* 0 */ supabase.from('config').select('*'),
             /* 1 */ supabase.from('programme_public').select('*').or('statut_table.eq.validé,statut_table.eq.,statut_table.is.null'),   // vue SANS e-mail du MJ, tables validées seulement (migration 007)
-            /* 2 */ supabase.from('inscriptions_publiques').select('nom, creneau, jeu, statut, type_inscrit, nom_accompagnant').in('statut', ['inscrit', 'attente']),
+            /* 2 */ connecte
+                ? supabase.from('inscriptions_publiques').select('nom, creneau, jeu, statut, type_inscrit, nom_accompagnant').in('statut', ['inscrit', 'attente'])
+                : supabase.from('inscriptions_comptes').select('creneau, jeu, inscrits'),
             /* 3 */ supabase.from('creneaux_benevoles').select('*'),
-            /* 4 */ supabase.from('benevoles_publics').select('*'),   // vue SANS e-mail (migration 006) : la table benevoles n'est plus lisible par les visiteurs
+            /* 4 */ connecte
+                ? supabase.from('benevoles_publics').select('*')           // pseudos, SANS e-mail (migrations 006 et 009b)
+                : supabase.from('benevoles_comptes').select('creneau, inscrits'),   // nombres seulement
             /* 5 */ supabase.from('restauration').select('*'),
             /* 6 */ supabase.from('animations').select('*'),
             /* 7 */ supabase.from('repas_publics').select('*').eq('statut', 'inscrit')
@@ -650,6 +675,12 @@ async function _fetchAllDataImpl() {
         // (équivalent de getProgrammeAvecPlaces() dans l'ancien code.gs)
         var programmeRows = results[1].data || [];
         var inscriptionsRows = results[2].data || [];
+        if (!connecte) {
+            // Visiteur : une ligne SANS NOM par inscrit (le nombre vient de la vue de comptage)
+            inscriptionsRows = developperComptes(inscriptionsRows, function(l) {
+                return { creneau: l.creneau, jeu: l.jeu, statut: 'inscrit', type_inscrit: 'principal', nom: '', nom_accompagnant: '' };
+            });
+        }
         var inscCounts = {};
         inscriptionsRows.forEach(function(ins) {
             if (ins.statut === 'inscrit') {
@@ -674,6 +705,11 @@ async function _fetchAllDataImpl() {
         // (équivalent de getPostesBenevoles() dans l'ancien code.gs)
         var creneauxBen = results[3].data || [];
         var benevolesAll = results[4].data || [];
+        if (!connecte) {
+            benevolesAll = developperComptes(benevolesAll, function(l) {
+                return { creneau: l.creneau, statut: 'inscrit', nom: '', nom_accompagnant: '' };
+            });
+        }
         var benCounts = {};
         var benNoms = {};
         benevolesAll.forEach(function(b) {
@@ -687,7 +723,7 @@ async function _fetchAllDataImpl() {
             c.inscrits = ins;
             c.places_restantes = Math.max(0, maxP - ins);
             c.complet = c.places_restantes <= 0;
-            c.noms_inscrits = benNoms[c.creneau] || [];
+            c.noms_inscrits = (benNoms[c.creneau] || []).filter(function(nom) { return nom; });   // vide pour un visiteur
         });
 
         // Si le programme ou les inscriptions n'ont pas pu être lus (ex. vue absente), les places restantes
@@ -2022,7 +2058,7 @@ async function initApp() {
 function prefetchAllPages() {
     // Attendre 1 seconde après le rendu pour ne pas concurrencer le contenu visible
     setTimeout(function() {
-        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=4', 'app.supabase.js?v=8'];
+        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=4', 'app.supabase.js?v=9'];
         var current = location.pathname.split('/').pop() || 'index.html';
         pages.forEach(function(page) {
             if (page === current) return;

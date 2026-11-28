@@ -34,6 +34,18 @@ Quatre lignes de la table `config` (`ouverture_benevoles`, `ouverture_propositio
 
 Test d'ouverture/fermeture (deux comptes) : interrupteur fermé → un non-admin ne peut pas s'inscrire, l'admin le peut ; interrupteur ouvert → un non-admin peut s'inscrire pour lui seulement, pas pour un autre.
 
+## Migrations 009a et 009b : les noms des inscrits réservés aux comptes connectés (décision du 28/11/2026)
+
+Un visiteur non connecté ne voit **ni les joueurs, ni les bénévoles, ni aucun autre inscrit** : il voit les tables proposées, leur MJ et les places restantes. Il faut se connecter pour voir qui est inscrit.
+
+- **009a** (sans risque, avant la publication du site) : crée `benevoles_comptes` et `inscriptions_comptes` (nombres par créneau / par table, aucun nom), lisibles par tous.
+- **Publication du site** : il lit ces vues de comptage tant qu'on n'est pas connecté, et les vues avec pseudos une fois connecté.
+- **009b** (après la publication) : retire à `anon` la lecture de `benevoles_publics` et `inscriptions_publiques` (les pseudos). Les comptes connectés gardent la lecture.
+
+Ordre : **009a, publication, 009b.** Dans l'ordre inverse, l'ancienne version du site afficherait une erreur aux visiteurs pendant quelques minutes.
+
+Contrôle sans compte après 009b : `benevoles_publics` et `inscriptions_publiques` doivent répondre « permission denied » ; `programme_public`, `benevoles_comptes`, `inscriptions_comptes` doivent répondre normalement.
+
 ## AVANT d'appliquer 006 ou 007 : les déclencheurs doivent être SECURITY DEFINER
 
 Ces migrations réduisent ce qu'un utilisateur peut LIRE dans `benevoles`, `inscriptions`, `repas` et `programme`. Un déclencheur ou une fonction qui lit ces tables « avec les droits de l'appelant » (non SECURITY DEFINER) ne verrait plus que les lignes de l'utilisateur : promotion de la liste d'attente, contrôle de doublon ou de capacité, présences, e-mails pourraient alors échouer **sans message**. Les fichiers du dépôt déclarent ces fonctions SECURITY DEFINER, mais la base réelle n'a pas été relue. Lancer (lecture seule) :

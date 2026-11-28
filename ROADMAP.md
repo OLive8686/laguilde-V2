@@ -248,6 +248,9 @@ Avant l'ouverture des inscriptions, vérifier :
 - [ ] Un MJ propose une table : elle reste « en attente » tant que l'organisation ne l'a pas validée (admin.html)
 - [ ] Rôle des utilisateurs : le bouton « changer le rôle » du panneau Admin ne fonctionne plus depuis la migration 004 (changer un rôle = requête SQL pour l'instant) ; prévoir une fonction réservée aux admins
 
+**Noms des inscrits réservés aux comptes connectés (décision du 28/11/2026)**
+- [ ] Ordre : migration `009a`, publication du site, migration `009b` (voir `docs/RLS_AUDIT.md`), puis contrôle sans compte : les vues avec pseudos répondent « permission denied »
+
 **Interrupteurs d'ouverture (migration 008)**
 - [ ] Appliquer la migration `008` après la `007` ; les 4 interrupteurs se règlent ensuite dans le panneau Admin (bloc « Ouvertures »)
 - [ ] Test d'ouverture et de fermeture à deux comptes (fermé : refus pour un non-admin, accepté pour l'admin ; ouvert : l'utilisateur ne s'inscrit que pour lui)

@@ -45,7 +45,7 @@ test('lecture et insertion sont réservées à authenticated et liées à l\'e-m
 });
 
 test('le site lit la vue (et plus la table) pour la liste publique des bénévoles', () => {
-  assert.match(js, /\/\* 4 \*\/ supabase\.from\('benevoles_publics'\)\.select\('\*'\)/);
+  assert.match(js, /supabase\.from\('benevoles_publics'\)\.select\('\*'\)/);   // connecté : pseudos (voir migration-009.test.js pour le visiteur)
   assert.doesNotMatch(js, /\/\* 4 \*\/ supabase\.from\('benevoles'\)/);
 });
 

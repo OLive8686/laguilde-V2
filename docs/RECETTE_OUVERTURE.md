@@ -10,7 +10,7 @@ Cocher chaque ligne. En cas d'écart : noter la page, l'heure et la capture, san
 - [ ] **Programme** : « Le programme est en préparation », phrase « vous pouvez vous inscrire comme bénévole » **sans** « proposer une table » ; « Les propositions de tables ouvriront bientôt. ».
 - [ ] **Infos** : bouton « Voir le programme » (sans « et s'inscrire ») ; repas : « Les inscriptions au repas ouvriront bientôt. ».
 - [ ] **Espace MJ** (adresse `espace-mj.html`) : « Les propositions de tables ouvriront bientôt. », aucun formulaire.
-- [ ] **Bénévoles** : 9 créneaux avec les places ; les pseudos des inscrits sont visibles, **jamais d'adresse e-mail**.
+- [ ] **Bénévoles** : 9 créneaux avec les places restantes ; **aucun pseudo d'inscrit** (ni d'e-mail) ; un message invite à se connecter pour voir les personnes inscrites.
 - [ ] **Téléphone** (ou fenêtre étroite) : menu replié, titre sur deux lignes, aucun défilement horizontal.
 
 ## 2. Compte A (admin)
@@ -23,7 +23,7 @@ Cocher chaque ligne. En cas d'écart : noter la page, l'heure et la capture, san
 ## 3. Compte B (autre adresse, navigation privée)
 
 - [ ] **Créer un compte** (e-mail et mot de passe) : l'e-mail de confirmation arrive (indésirables ?) ; cliquer sur le lien puis se connecter.
-- [ ] **Bénévoles** : B voit le **pseudo de A** sur son créneau, **sans e-mail**.
+- [ ] **Bénévoles** : B (connecté) voit le **pseudo de A** sur son créneau, **sans e-mail** ; en navigation privée, sans connexion, ce pseudo n'est plus visible.
 - [ ] B s'inscrit à un **autre** créneau : confirmation affichée ; le même créneau que A est possible aussi (places permettant).
 - [ ] **Programme, Infos** : aucun bouton d'inscription (tables, repas).
 - [ ] **« Mot de passe oublié ? »** avec l'adresse de B : l'e-mail de réinitialisation arrive.

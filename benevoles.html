@@ -141,7 +141,7 @@
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">↑</button>
 
 <script src="edition.js?v=4"></script>
-<script src="app.supabase.js?v=8"></script>
+<script src="app.supabase.js?v=9"></script>
 <script>
 (function() {
 'use strict';
@@ -150,8 +150,14 @@
 var _engagements = {};
 
 // ── Callbacks app.supabase.js ────────────────────────────────────────────────
-window.onUserLogin = function() { updateBenevoleView(); };
-window.onUserLogout = function() { updateBenevoleView(); };
+// À la connexion ou à la déconnexion, la liste des inscrits change (noms visibles seulement une fois connecté) :
+// on relit les données au lieu de réafficher celles d'avant.
+async function rafraichirBenevoles() {
+    if (window.invalidateCache) invalidateCache();
+    updateBenevoleView(await fetchAllData());
+}
+window.onUserLogin = rafraichirBenevoles;
+window.onUserLogout = rafraichirBenevoles;
 
 window.onPageInit = async function() {
     // Affichage INSTANTANÉ pour un visiteur : copie publique de la dernière visite (créneaux sans noms
@@ -228,7 +234,11 @@ async function loadCreneauxBenevoles(allData) {
         var bandeauFerme = ferme
             ? '<p style="text-align:center;color:var(--text-muted);font-size:16px;padding:0 0 16px">Les inscriptions des bénévoles sont momentanément fermées.</p>'
             : '';
-        grid.innerHTML = bandeauFerme + creneaux.map(function(c) {
+        // Visiteur non connecté : pas de noms d'inscrits, on le dit
+        var indiceVisiteur = !APP.currentUser
+            ? '<p style="text-align:center;color:var(--text-muted);font-size:15px;padding:0 0 16px">Connectez-vous pour voir les personnes inscrites sur chaque créneau.</p>'
+            : '';
+        grid.innerHTML = bandeauFerme + indiceVisiteur + creneaux.map(function(c) {
             var rest = parseInt(c.places_restantes) || 0;
             var max = parseInt(c.places) || 0;
             var ins = parseInt(c.inscrits) || 0;
