@@ -7,7 +7,7 @@ Direction retenue : **A « Affiche » pour l'accueil, B « Éditorial » pour le
 | Fichier | Contenu |
 |---|---|
 | `v2.css` | Couche visuelle chargée **après** `styles.css`, sans couleur en dur (jetons de `theme.css`). Supprimable sans rien casser |
-| `accueil-2027.html` | Nouvel accueil : héros (titre, date, lieu, deux boutons) + affiche, trois actions (jouer, animer, aider), présentation, La Guilde |
+| `index.html` (ex-`accueil-2027.html`) | Nouvel accueil, **en production depuis le 28/11/2026** : héros (titre, date, lieu, deux boutons) + affiche, trois actions (jouer, animer, aider), présentation, La Guilde |
 | `programme.html` | Filtre « Tous / Samedi / Dimanche » puis créneaux, titres de jour et de créneau, liseré de couleur et jauge par table, description repliée avec « Lire la suite ». Les actions d'inscription sont **inchangées** |
 | `infos.html` | Icônes SVG au trait à la place des emoji, cartes alignées à gauche |
 | `img/affiche-2027.webp` | Affiche allégée (voir `docs/AFFICHE.md`) |
@@ -16,7 +16,7 @@ Contrôles faits : contraste AA mesuré dans Chrome sur les trois pages en sombr
 
 ## Ce qui est PROVISOIRE (à valider ou fournir)
 
-- **Tous les textes de l'accueil** sont des propositions, sauf la présentation de l'événement (reprise de la page Infos). Un bandeau « MAQUETTE — textes provisoires » est affiché.
+- **Tous les textes de l'accueil** sont des propositions, sauf la présentation de l'événement (reprise de la page Infos). Le bandeau « MAQUETTE — textes provisoires » a été retiré à la mise en production : ces textes sont à valider.
 - **Crédit de l'illustration** : « Louis Hyerlé » affiché ; reste à confirmer **par écrit** son autorisation d'usage sur le site (voir `docs/AFFICHE.md`).
 - **Affiche sans lettrage** : à remplacer par la version finale.
 - Les valeurs de la table `config` (lieu, dates, tarif) restent celles de 2026 tant que la migration `010` n'est pas appliquée : la page Infos le montre.
@@ -24,7 +24,7 @@ Contrôles faits : contraste AA mesuré dans Chrome sur les trois pages en sombr
 ## Pour passer en production
 
 1. Valider les maquettes (captures et essai local).
-2. Au moment de la réouverture : renommer `accueil-2027.html` en `index.html` (l'ancien accueil est archivé dans `index.2026.html`), retirer le bandeau `.maquette-tag` et la balise `noindex`, et pointer le lien « Accueil » du menu sur `index.html`.
+2. **Fait le 28/11/2026** : `accueil-2027.html` est devenu `index.html` (l'ancien accueil est archivé dans `index.2026.html`), le bandeau `.maquette-tag` et la balise `noindex` sont retirés, le lien « Accueil » du menu pointe sur `index.html`.
 3. Fusionner `v2.css` dans `styles.css` (ou le garder à part) et l'ajouter aux pages qui n'en profitent pas encore.
 4. Décliner sur les pages restantes : `benevoles.html`, `espace-mj.html`, `mes-inscriptions.html`, `admin.html`, `aide.html`.
 5. Refaire l'audit de contraste, le test des filtres du programme et la recette manuelle d'inscription, d'annulation et de liste d'attente (`TESTS.md`, sections 3 à 6).
