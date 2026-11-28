@@ -617,7 +617,7 @@ async function _fetchAllDataImpl() {
             /* 1 */ supabase.from('programme').select('*').or('statut_table.eq.validé,statut_table.eq.,statut_table.is.null'),
             /* 2 */ supabase.from('inscriptions').select('nom, creneau, jeu, statut, type_inscrit, nom_accompagnant').in('statut', ['inscrit', 'attente']),
             /* 3 */ supabase.from('creneaux_benevoles').select('*'),
-            /* 4 */ supabase.from('benevoles').select('*').eq('statut', 'inscrit'),
+            /* 4 */ supabase.from('benevoles_publics').select('*'),   // vue SANS e-mail (migration 006) : la table benevoles n'est plus lisible par les visiteurs
             /* 5 */ supabase.from('restauration').select('*'),
             /* 6 */ supabase.from('animations').select('*'),
             /* 7 */ supabase.from('repas').select('*').eq('statut', 'inscrit')
@@ -1951,7 +1951,7 @@ async function initApp() {
 function prefetchAllPages() {
     // Attendre 1 seconde après le rendu pour ne pas concurrencer le contenu visible
     setTimeout(function() {
-        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=3', 'edition.js?v=1', 'app.supabase.js?v=5'];
+        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=3', 'edition.js?v=1', 'app.supabase.js?v=6'];
         var current = location.pathname.split('/').pop() || 'index.html';
         pages.forEach(function(page) {
             if (page === current) return;
