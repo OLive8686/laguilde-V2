@@ -38,21 +38,24 @@ function fauxStockage(bloque = false, initial = {}) {
  * Exécute acces.js dans un faux navigateur et renvoie ce qu'il a fait.
  * @param {Object} options - page (nom du fichier), local, session (faux stockages)
  */
-function charger({ page = 'programme.html', local = fauxStockage(), session = fauxStockage(), empreinte = EMPREINTE_TEST } = {}) {
+function charger({ page = 'programme.html', local = fauxStockage(), session = fauxStockage(), empreinte = EMPREINTE_TEST, liens = [] } = {}) {
   const redirections = [];
   const styles = [];
+  const ecouteurs = [];
   const fenetre = { crypto: globalThis.crypto };
   const faussePage = {
     head: { appendChild: (el) => styles.push(el.textContent) },
     documentElement: { appendChild: (el) => styles.push(el.textContent) },
     createElement: () => ({ textContent: '' }),
+    addEventListener: (evenement, f) => { if (evenement === 'DOMContentLoaded') ecouteurs.push(f); },
+    querySelectorAll: () => liens,
   };
   const lieu = { pathname: '/' + page, replace: (url) => redirections.push(url) };
   const code = source.replace(/var EMPREINTE = '[0-9a-f]{64}';/, "var EMPREINTE = '" + empreinte + "';");
   assert.ok(code.includes(empreinte), 'l\'empreinte de test doit remplacer celle du fichier');
   new Function('window', 'document', 'localStorage', 'sessionStorage', 'location', 'TextEncoder', code)(
     fenetre, faussePage, local, session, lieu, TextEncoder);
-  return { api: fenetre.MelusineAcces, redirections, styles, local, session };
+  return { api: fenetre.MelusineAcces, redirections, styles, local, session, ecouteurs };
 }
 
 // ── Empreinte et code ────────────────────────────────────────────────────────
@@ -86,16 +89,53 @@ test('garde : sans jeton, une page protégée est cachée et renvoie vers index.
   assert.ok(styles.some((s) => s.includes('visibility:hidden')), 'la page doit être cachée pendant la redirection');
 });
 
-test('garde : toutes les pages du site sont protégées', () => {
-  for (const page of ['accueil-2027.html', 'programme.html', 'infos.html', 'benevoles.html', 'espace-mj.html', 'mes-inscriptions.html', 'admin.html', 'aide.html']) {
+test('garde : les pages fermées sont protégées', () => {
+  for (const page of ['accueil-2027.html', 'programme.html', 'infos.html', 'espace-mj.html', 'admin.html', 'aide.html']) {
     assert.deepEqual(charger({ page }).redirections, ['index.html'], page + ' devrait être protégée');
   }
 });
 
-test('garde : la page publique (index.html et la racine) n\'est jamais redirigée', () => {
-  assert.deepEqual(charger({ page: 'index.html' }).redirections, []);
-  assert.deepEqual(charger({ page: '' }).redirections, []);
+test('garde : les pages ouvertes (accueil, bénévoles, mes inscriptions) et la racine ne sont jamais redirigées', () => {
+  for (const page of ['index.html', 'benevoles.html', 'mes-inscriptions.html', '']) {
+    const r = charger({ page });
+    assert.deepEqual(r.redirections, [], page + ' devrait rester ouverte');
+    assert.deepEqual(r.styles, [], page + ' ne doit pas être cachée');
+  }
 });
+
+test('lienFerme : seules les pages fermées du site sont reconnues (pas les liens externes, ancres, images)', () => {
+  const { api } = charger({ page: 'benevoles.html' });
+  for (const ferme of ['programme.html', 'infos.html', 'espace-mj.html', 'admin.html', 'aide.html', 'accueil-2027.html', './programme.html?x=1', '/infos.html#haut']) {
+    assert.equal(api.lienFerme(ferme), true, ferme + ' est une page fermée');
+  }
+  for (const ok of ['index.html', 'benevoles.html', 'mes-inscriptions.html', 'https://www.laguilde-poitiers.com/', '//exemple.fr/a.html', '#haut', '', 'img/logo.webp', 'styles.css', 'mailto:a@b.fr', null]) {
+    assert.equal(api.lienFerme(ok), false, String(ok) + ' ne doit pas être masqué');
+  }
+});
+
+test('la liste des pages ouvertes est celle décidée (accueil, bénévoles, mes inscriptions)', () => {
+  assert.deepEqual([...charger().api.PAGES_OUVERTES].sort(), ['benevoles.html', 'index.html', 'mes-inscriptions.html']);
+});
+
+test('page ouverte sans jeton : les liens vers les pages fermées sont masqués, les autres restent', () => {
+  const ligne = () => ({ style: {} });
+  const lien = (href, li) => ({ getAttribute: () => href, closest: () => li, style: {} });
+  const liProgramme = ligne(); const liIndex = ligne(); const liBenevoles = ligne();
+  const liens = [lien('programme.html', liProgramme), lien('index.html', liIndex), lien('benevoles.html', liBenevoles)];
+  const r = charger({ page: 'benevoles.html', liens });
+  assert.equal(r.ecouteurs.length, 1, 'le masquage doit être branché sur DOMContentLoaded');
+  r.ecouteurs[0]();
+  assert.equal(liProgramme.style.display, 'none');
+  assert.equal(liIndex.style.display, undefined);
+  assert.equal(liBenevoles.style.display, undefined);
+});
+
+test('page ouverte avec le jeton d\'équipe : aucun lien n\'est masqué', () => {
+  const local = fauxStockage(false, { melusine_acces: EMPREINTE_TEST });
+  const r = charger({ page: 'benevoles.html', local, liens: [] });
+  assert.equal(r.ecouteurs.length, 0);
+});
+
 
 test('garde : un jeton valide laisse passer', () => {
   const local = fauxStockage(false, { melusine_acces: EMPREINTE_TEST });
