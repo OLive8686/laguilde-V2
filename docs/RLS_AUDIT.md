@@ -43,6 +43,8 @@ ORDER BY c.relname, t.tgname;
 
 Toute ligne avec `security_definer = false` est à examiner (lit-elle d'autres lignes que celles de l'appelant ?) **avant** d'appliquer. Aucun déclencheur n'est modifié par ces migrations.
 
+**Résultat du 28/11/2026 :** 14 déclencheurs sur 17 sont SECURITY DEFINER. Les 3 autres sont les contrôles anti-doublon `check_benevole_doublon`, `check_inscription_doublon` et `check_mj_doublon` : leur code a été lu (copie dans `anti_doublon.sql`), ils ne comparent que les lignes de la **même adresse e-mail**, qui restent lisibles pour leur propriétaire après 006 et 007. **Compatibles, rien à changer.**
+
 ## Contrôles après chaque migration
 
 1. Test SQL en lecture seule `tests/00N_*_test.sql` : toutes les lignes ✅.

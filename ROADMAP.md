@@ -238,7 +238,7 @@ Avant l'ouverture des inscriptions, vérifier :
 
 **Avant d'ouvrir les inscriptions des bénévoles** (prévu « prochainement », date à fixer)
 - [ ] Appliquer la migration `006` (bénévoles), puis seulement publier le site ; test à deux comptes (`docs/RLS_AUDIT.md`)
-- [ ] Lire le code des 3 déclencheurs anti-doublon **non versionnés** (`check_benevole_doublon`, `check_inscription_doublon`, `check_mj_doublon`, pas SECURITY DEFINER) et les ajouter au dépôt
+- [x] Code des 3 déclencheurs anti-doublon **lu le 28/11/2026** (`check_benevole_doublon`, `check_inscription_doublon`, `check_mj_doublon`, pas SECURITY DEFINER) : ils ne comparent que les lignes de la même adresse e-mail, donc compatibles avec les migrations 006 et 007 ; copie de référence dans `anti_doublon.sql`. Reste à relever leurs événements (`pg_get_triggerdef`)
 - [ ] **E-mails de compte Supabase** (confirmation d'inscription, mot de passe oublié) : vérifier Authentication → SMTP ; si le SMTP passe par MailerSend (en pause), les créations de compte par e-mail sont bloquées. *Décision du 28/11/2026 : à voir, mis dans la liste*
 - [ ] Voir « E-mails » ci-dessous : tant que non réactivés, `emailsActifs: false` dans `edition.js` (mention sur Mes inscriptions)
 

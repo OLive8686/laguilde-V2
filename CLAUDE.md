@@ -47,6 +47,7 @@ Site d'inscription pour une convention de jeu de rôle à Poitiers, organisée p
 - `inscription_promotion.sql` : Trigger `trg_promote_first_waiting` qui promeut auto le 1er en attente quand une place se libère
 - `email_rappels.sql` : RPC `send_reminders(p_test_email)` qui envoie le rappel J-3 à toutes les personnes présentes (mode test = un seul destinataire)
 - `admin_export.sql` : RPC `get_admin_export_data` qui retourne toutes les données pour l'export CSV admin
+- `anti_doublon.sql` : **copie de référence** (relevée dans la base le 28/11/2026) des 3 contrôles anti-doublon (`check_benevole_doublon`, `check_inscription_doublon`, `check_mj_doublon`) qui existaient en base sans être dans le dépôt ; ne pas exécuter sans comparer à la base
 - `programme_sync.sql` : Trigger `trg_sync_inscriptions_on_programme_rename` qui propage automatiquement un renommage de table (`programme.jeu` ou `creneau`) aux inscriptions liées
 - `audit_log.sql` : Table `audit_log` + trigger générique `trg_audit` sur les tables sensibles (inscriptions, programme, benevoles, repas, presences, profiles, accompagnants) — archive automatique de toutes les modifications avec JSONB old/new + email de l'appelant
 
