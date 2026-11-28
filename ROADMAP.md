@@ -234,6 +234,29 @@ Avant l'ouverture des inscriptions, vérifier :
 - [ ] Modal post-login s'affiche pour un nouveau compte
 - [ ] Email de bienvenue / signup Supabase Auth toujours traduit en français (si SMTP custom configuré)
 
+### Ajouts du 28/11/2026
+
+**Avant d'ouvrir les inscriptions des bénévoles** (prévu « prochainement », date à fixer)
+- [ ] Appliquer la migration `006` (bénévoles), puis seulement publier le site ; test à deux comptes (`docs/RLS_AUDIT.md`)
+- [ ] Lire le code des 3 déclencheurs anti-doublon **non versionnés** (`check_benevole_doublon`, `check_inscription_doublon`, `check_mj_doublon`, pas SECURITY DEFINER) et les ajouter au dépôt
+- [ ] **E-mails de compte Supabase** (confirmation d'inscription, mot de passe oublié) : vérifier Authentication → SMTP ; si le SMTP passe par MailerSend (en pause), les créations de compte par e-mail sont bloquées. *Décision du 28/11/2026 : à voir, mis dans la liste*
+- [ ] Voir « E-mails » ci-dessous : tant que non réactivés, `emailsActifs: false` dans `edition.js` (mention sur Mes inscriptions)
+
+**Avant d'ouvrir le programme, l'espace MJ ou les inscriptions de joueurs**
+- [ ] Appliquer la migration `007` (inscriptions, repas, programme) ; test à deux comptes dont une annulation suivie d'une promotion
+- [ ] Créneaux de jeu officiels 2027 dans `espace-mj.html` (la liste actuelle est celle de 2026 : décision de contenu)
+- [ ] Un MJ propose une table : elle reste « en attente » tant que l'organisation ne l'a pas validée (admin.html)
+- [ ] Rôle des utilisateurs : le bouton « changer le rôle » du panneau Admin ne fonctionne plus depuis la migration 004 (changer un rôle = requête SQL pour l'instant) ; prévoir une fonction réservée aux admins
+
+**E-mails**
+- [ ] **MailerSend** : le compte est en pause (plan gratuit dépassé ou vérification) ; réactiver **avant le 23/01/2027** (recette) ; DNS déjà vérifié (1 domaine)
+- [ ] À la réactivation : `emailsActifs: true` dans `edition.js` (puis `edition.js?v=N`), tester confirmation, récap et rappel
+
+**Données et nettoyage**
+- [ ] Nettoyage de `purge_tmp` (`migrations/011_purge_nominatif_2026_nettoyage.sql`) après quelques jours de surveillance
+- [ ] Anciens dossiers de travail archivés (`_ARCHIVE_Guilde_V2_mai2026` : contient un **environnement de staging non versionné**, à relire et à récupérer dans le dépôt si utile)
+- [ ] Fermer puis supprimer l'ancien classeur Google Sheets de 2026 ; relire la durée de conservation des sauvegardes (Supabase, MailerSend, CSV)
+
 ---
 
 ## 6. Référence rapide — fichiers SQL à connaître
@@ -260,12 +283,12 @@ Suivi des travaux décidés après l'audit de sécurité et de cohérence docume
 
 | Chantier | Priorité | État |
 |---|---|---|
-| Secret du webhook en Vault, rotation, verrouillage de `send_email_via_worker` | P0 | Préparé dans la branche `security/lockdown-rpc` (migrations 001 à 003, procédures, recette) ; à appliquer en production |
-| Contrôle d'identité dans `annuler_presence` et `send_recap_email`, `REVOKE` pour `anon` | P0 | Idem |
-| Export et relecture des politiques RLS de toutes les tables (surtout `profiles`) | P0 | À faire |
-| Dates et valeurs annuelles 2027 (Worker, pages, outil du jour J, SQL) ; purge des données 2026 | P0 | À faire |
+| Secret du webhook en Vault, rotation, verrouillage de `send_email_via_worker` | P0 | **Fait le 19/11/2026** : secret remplacé (Vault + Cloudflare), migrations 001 à 003 appliquées en production et publiées (`docs/ROTATION_WEBHOOK_SECRET.md`) |
+| Contrôle d'identité dans `annuler_presence` et `send_recap_email`, `REVOKE` pour `anon` | P0 | **Fait le 19/11/2026** (migrations 002 et 003) |
+| Export et relecture des politiques RLS de toutes les tables (surtout `profiles`) | P0 | **En cours** : lecture du 28/11/2026 dans `docs/RLS_AUDIT.md`. `profiles` corrigé (migrations 004, 005, appliquées). Migrations 006 (bénévoles) et 007 (inscriptions, repas, programme) **préparées, non appliquées** |
+| Dates et valeurs annuelles 2027 (Worker, pages, outil du jour J, SQL) ; purge des données 2026 | P0 | Dates 2027 faites (code et base). Purge exécutée le 19/11/2026 ; reste le **nettoyage de `purge_tmp`** (efface vraiment les données) et la migration `010` pour les textes de `config` (adresse, horaires, lieu) |
 | Intégrité des inscriptions : capacité côté base, index unique anti-doublon, trigger anti-orphelin (voir 1.1, 1.2 et section 3) | P1 | À faire (migrations à préparer) |
-| Échappement HTML des gabarits d'e-mails du Worker | P1 | À faire |
+| Échappement HTML des gabarits d'e-mails du Worker | P1 | **Fait** (`tests/worker-email.test.js`) |
 | `SET search_path` sur toutes les fonctions `SECURITY DEFINER` | P1 | Fait pour celles de la branche de sécurité ; reste le reste |
 | Durée de conservation et purge de `audit_log` | P1 | À faire |
 | Fiche de recette `TESTS.md` à jour pour l'architecture Supabase | P1 | À faire |
