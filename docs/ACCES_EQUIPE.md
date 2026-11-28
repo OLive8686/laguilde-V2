@@ -35,6 +35,14 @@ Le code **n'est pas écrit dans le dépôt** (seule son empreinte SHA-256 salée
 3. Incrémenter `acces.js?v=N` dans toutes les pages (voir `CLAUDE.md`, section Déploiement), pour que les navigateurs prennent la nouvelle version.
 4. Lancer `node --test "tests/*.test.js"` et publier.
 
+## Phase « bénévoles ouverts » : quelles pages sont visibles sans code
+
+La liste est dans `acces.js`, constante `PAGES_OUVERTES` : **accueil (index), bénévoles, mes inscriptions**. Toutes les autres pages restent derrière le code. Sur une page ouverte, un visiteur sans code ne voit plus dans les menus les liens vers les pages fermées (la fonction `lienFerme` les repère).
+
+Pour ouvrir une page de plus : l'ajouter à `PAGES_OUVERTES`, retirer sa balise « noindex » (sauf pages personnelles comme mes inscriptions), puis lancer `node --test "tests/*.test.js"` (`tests/acces.test.js` contient la liste attendue : la mettre à jour).
+
+**Rappel : fermer une page ne protège rien.** L'API de la base reste joignable par tous ; seules les règles RLS protègent les données (voir `docs/RLS_AUDIT.md`). **Avant d'ouvrir une page qui collecte des données, la migration RLS de sa table doit être appliquée** (bénévoles : migration 006).
+
 ## Retirer le rideau au lancement public
 
 1. Dans les 8 pages (`accueil-2027`, `programme`, `infos`, `benevoles`, `espace-mj`, `mes-inscriptions`, `admin`, `aide`) : supprimer la ligne `<script src="acces.js…">` et la balise `<meta name="robots" content="noindex">` (elles sont suivies d'un commentaire « rideau »).
