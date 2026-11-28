@@ -140,8 +140,8 @@
 <footer class="footer"><div class="footer-inner"><a class="footer-guilde" href="https://www.laguilde-poitiers.com/" target="_blank" rel="noopener"><img class="guilde-logo" src="img/logo-guilde-192.webp" width="72" height="68" alt="La Guilde — Poitiers" loading="lazy"></a><div><div class="footer-brand">Sous l'Œil de Mélusine</div><div class="footer-sub">Organisé par La Guilde · <span data-edition="venueDot"></span></div></div><div class="footer-right" data-edition="range"></div></div></footer>
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">↑</button>
 
-<script src="edition.js?v=3"></script>
-<script src="app.supabase.js?v=7"></script>
+<script src="edition.js?v=4"></script>
+<script src="app.supabase.js?v=8"></script>
 <script>
 (function() {
 'use strict';
@@ -281,6 +281,19 @@ async function loadCreneauxBenevoles(allData) {
     } catch(e) { console.warn('Erreur chargement créneaux bénévoles:', e); }
 }
 
+/**
+ * Message affiché quand une inscription ou une annulation échoue. Si la base refuse l'écriture à cause des règles
+ * d'accès (inscriptions fermées par un admin pendant que la page était ouverte), on le dit clairement.
+ * @param {Object} e - Erreur reçue de la base
+ */
+function messageErreurBenevole(e) {
+    var texte = (e && (e.message || e.error)) || 'Erreur';
+    if (/row-level security|violates row/i.test(texte)) {
+        return 'Les inscriptions des bénévoles sont fermées pour le moment. Rechargez la page.';
+    }
+    return texte;
+}
+
 // ── Mes inscriptions bénévoles ──────────────────────────────────────────────
 
 async function loadMesBenevoles() {
@@ -395,7 +408,7 @@ async function doInscrireBenevole(creneau, btn) {
         loadCreneauxBenevoles(freshData);
         loadMesBenevoles();
     } catch(e) {
-        toast(e.message, 'error');
+        toast(messageErreurBenevole(e), 'error');
         if (btn) { btn.disabled = false; btn.classList.remove('btn-loading', 'btn-click-pulse'); btn.textContent = btn.dataset.originalText || 'S\'inscrire'; }
     }
 }
@@ -426,7 +439,7 @@ async function doInscrireBenevoleAccompagnant(creneau, nomAccompagnant) {
         var freshData = await fetchAllData();
         loadCreneauxBenevoles(freshData);
         loadMesBenevoles();
-    } catch(e) { toast(e.message, 'error'); } finally { _isProcessingBenevole = false; }
+    } catch(e) { toast(messageErreurBenevole(e), 'error'); } finally { _isProcessingBenevole = false; }
 }
 
 /**
@@ -460,7 +473,7 @@ async function annulerBenevole(creneau, nomAccompagnant) {
         var freshData = await fetchAllData();
         loadCreneauxBenevoles(freshData);
         loadMesBenevoles();
-    } catch(e) { toast(e.message, 'error'); } finally { _isProcessingBenevole = false; }
+    } catch(e) { toast(messageErreurBenevole(e), 'error'); } finally { _isProcessingBenevole = false; }
 }
 
 // ── Exports ─────────────────────────────────────────────────────────────────

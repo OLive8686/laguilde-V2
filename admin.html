@@ -144,8 +144,8 @@
 <footer class="footer"><div class="footer-inner"><a class="footer-guilde" href="https://www.laguilde-poitiers.com/" target="_blank" rel="noopener"><img class="guilde-logo" src="img/logo-guilde-192.webp" width="72" height="68" alt="La Guilde — Poitiers" loading="lazy"></a><div><div class="footer-brand">Sous l'Œil de Mélusine</div><div class="footer-sub">Organisé par La Guilde · <span data-edition="venueDot"></span></div></div><div class="footer-right" data-edition="range"></div></div></footer>
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">↑</button>
 
-<script src="edition.js?v=3"></script>
-<script src="app.supabase.js?v=7"></script>
+<script src="edition.js?v=4"></script>
+<script src="app.supabase.js?v=8"></script>
 <script>
 (function() {
 'use strict';
@@ -433,8 +433,9 @@ window.changerOuverture = async function(nom, ouvrir) {
             .update({ valeur: ouvrir ? 'oui' : 'non' })
             .eq('cle', CLES_OUVERTURE[nom]);
         if (error) throw error;
-        // Aucune ligne modifiée = interrupteur absent de la base (migration 008 non appliquée)
-        if (!data || data.length === 0) throw new Error('Interrupteur absent de la base : appliquer la migration 008.');
+        // Aucune ligne modifiée : soit l'interrupteur n'existe pas (migration 008 non appliquée), soit la base a refusé
+        // l'écriture (session expirée, compte non admin). La base ne dit pas lequel : le message cite les deux.
+        if (!data || data.length === 0) throw new Error('Modification non enregistrée : interrupteur absent (migration 008 appliquée ?) ou écriture refusée (session admin valide ?).');
         if (window.invalidateCache) invalidateCache();
         toast(ligne.libelle + ' : ' + (ouvrir ? 'ouvert' : 'fermé'), 'success');
         loadOuverturesAdmin();

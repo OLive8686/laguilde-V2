@@ -1830,13 +1830,17 @@ var _ouverturesBase = null;   // { nom: true/false } lu dans config
 function appliquerOuvertures(config) {
     if (!config) return;
     var etat = {};
+    var trouves = 0;
     Object.keys(CLES_OUVERTURE).forEach(function(nom) {
         var cle = CLES_OUVERTURE[nom];
         if (Object.prototype.hasOwnProperty.call(config, cle)) {
             etat[nom] = String(config[cle]).trim().toLowerCase() === 'oui';
+            trouves++;
         }
     });
-    _ouverturesBase = etat;
+    // Lecture vide ou échouée (aucun interrupteur dans la config) : on GARDE l'état déjà connu plutôt que de
+    // retomber sur les valeurs par défaut de edition.js (qui diraient « bénévoles ouverts » même fermés en base).
+    if (trouves > 0) _ouverturesBase = etat;
 }
 
 /**
@@ -2018,7 +2022,7 @@ async function initApp() {
 function prefetchAllPages() {
     // Attendre 1 seconde après le rendu pour ne pas concurrencer le contenu visible
     setTimeout(function() {
-        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=4', 'edition.js?v=3', 'app.supabase.js?v=7'];
+        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=4', 'edition.js?v=4', 'app.supabase.js?v=8'];
         var current = location.pathname.split('/').pop() || 'index.html';
         pages.forEach(function(page) {
             if (page === current) return;

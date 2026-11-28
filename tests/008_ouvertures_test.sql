@@ -36,11 +36,11 @@ WITH verifs (n, name, ok, detail) AS (
   FROM (VALUES ('benevoles', 'ouverture_benevoles'), ('inscriptions', 'ouverture_inscriptions_tables'),
                ('repas', 'ouverture_repas'), ('programme', 'ouverture_propositions_tables')) AS regles(t, k)
   UNION ALL
-  SELECT 5, 'aucune ancienne règle d''insertion ouverte sur ' || t,
+  SELECT 5, 'toute règle d''insertion de ' || t || ' cite un interrupteur',
          NOT EXISTS (SELECT 1 FROM pg_policies
                      WHERE schemaname = 'public' AND tablename = t AND cmd = 'INSERT'
-                       AND with_check IN ('(auth.uid() IS NOT NULL)')),
-         'attendu : aucune'
+                       AND (with_check IS NULL OR with_check NOT LIKE '%ouverture_active%')),
+         'attendu : toute règle d''insertion cite un interrupteur'
   FROM (VALUES ('benevoles'), ('inscriptions'), ('repas'), ('programme')) AS tables(t)
   UNION ALL
   SELECT 6, 'config : l''écriture reste réservée aux admins',

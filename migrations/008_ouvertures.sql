@@ -22,6 +22,11 @@
 -- PRÉREQUIS : migrations 005 (is_admin), 006 (benevoles) et 007 (inscriptions, repas, programme) APPLIQUÉES :
 -- cette migration remplace leurs règles « *_insert_own ».
 -- ORDRE : 007, puis 008, puis publication du site (le site lit ces lignes de config).
+-- AVANT DE LANCER (lecture seule) : vérifier la forme de la table config, que cette migration n'a jamais vue :
+--     SELECT column_name, is_nullable, column_default FROM information_schema.columns
+--     WHERE table_schema = 'public' AND table_name = 'config' ORDER BY ordinal_position;
+--   Toute colonne autre que cle et valeur doit être NULLABLE ou avoir une valeur par défaut, sinon le premier
+--   INSERT échoue. Le script est une seule transaction implicite : en cas d'erreur rien n'est modifié.
 -- Rejouable : oui. Retour arrière : migrations/rollback/008_ouvertures_rollback.sql
 -- Vérification : tests/008_ouvertures_test.sql (lecture seule)
 -- =============================================================================

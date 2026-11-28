@@ -175,8 +175,8 @@
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">↑</button>
 
 <!-- Scripts partagés puis spécifiques -->
-<script src="edition.js?v=3"></script>
-<script src="app.supabase.js?v=7"></script>
+<script src="edition.js?v=4"></script>
+<script src="app.supabase.js?v=8"></script>
 <script>
 (function() {
 'use strict';
@@ -197,8 +197,11 @@ window.onPageInit = async function() {
     updateMJView();
 
     // Peupler le select des créneaux dynamiquement depuis les données du programme
+    var etaitFerme = !ouvert('propositionsTables');
     var allData = await fetchAllPublic();
-    updateMJView();   // les interrupteurs d'ouverture viennent d'être lus dans la configuration
+    // Les interrupteurs viennent d'être lus dans la configuration : on réaffiche seulement si l'état a changé
+    // (évite un second chargement de « Mes propositions »)
+    if (!ouvert('propositionsTables') !== etaitFerme) updateMJView();
     if (allData) {
         var creneauxSet = {};
         var creneaux = [];

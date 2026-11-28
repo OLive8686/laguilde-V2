@@ -109,7 +109,7 @@ test('le panneau Admin lit l\'état réel, demande confirmation, signale une lig
   assert.match(admin, /window\.changerOuverture = async function\(nom, ouvrir\)/);
   assert.match(admin, /if \(!confirm\(question\)\) return;/);
   assert.match(admin, /\.update\(\{ valeur: ouvrir \? 'oui' : 'non' \}\)/);
-  assert.match(admin, /data\.length === 0\) throw new Error\('Interrupteur absent de la base/);
+  assert.match(admin, /data\.length === 0\) throw new Error\('Modification non enregistrée : interrupteur absent/);
   assert.match(admin, /loadOuverturesAdmin\(\);\s+loadPropositionsAdmin\(\);/);
 });
 
