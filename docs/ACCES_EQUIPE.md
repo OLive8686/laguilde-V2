@@ -11,9 +11,9 @@ Le site est public. L'ouverture aux inscriptions se règle **bouton par bouton, 
 | Interrupteur | Valeur | Effet |
 |---|---|---|
 | `ouverture_benevoles` | `oui` | Page Bénévoles et Mes inscriptions utilisables |
-| `ouverture_propositions_tables` | `non` | « La proposition de table viendra bientôt. » (Programme et Espace MJ) |
-| `ouverture_inscriptions_tables` | `non` | « Inscriptions bientôt » sur chaque table du Programme |
-| `ouverture_repas` | `non` | « L'inscription au repas viendra bientôt. » (Infos) |
+| `ouverture_propositions_tables` | `non` | « Les propositions de tables ouvriront bientôt. » (Programme et Espace MJ) |
+| `ouverture_inscriptions_tables` | `non` | « Inscriptions bientôt ouvertes » sur chaque table du Programme |
+| `ouverture_repas` | `non` | « Les inscriptions au repas ouvriront bientôt. » (Infos) |
 
 **Ordre d'application : migration 007, puis 008, puis publication du site.** La 007 doit être appliquée avant d'ouvrir inscriptions, repas ou propositions. Les valeurs de `edition.js` (`EDITION.ouvertures`) ne servent que de repli tant que la table `config` n'a pas les lignes `ouverture_*`.
 

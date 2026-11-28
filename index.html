@@ -129,7 +129,7 @@
         <h2 class="v2-h2" id="participer">Il y a une place pour vous</h2>
         <div class="actions3">
             <a class="action" href="programme.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9z"/><path d="M12 2.5v19M3.5 7.5l17 9M20.5 7.5l-17 9"/></svg><h3>Jouer</h3><p id="texteJouer">Le programme sera annoncé prochainement.</p><span class="go">Voir le programme <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-            <a class="action" href="espace-mj.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9.5 9h6M9.5 12.5h6M9.5 16h4"/></svg><h3>Animer une table</h3><p id="texteAnimer">La proposition de table viendra bientôt.</p><span class="go"><span id="goAnimer">Bientôt</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+            <a class="action" href="espace-mj.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9.5 9h6M9.5 12.5h6M9.5 16h4"/></svg><h3>Animer une table</h3><p id="texteAnimer">Les propositions de tables ouvriront bientôt.</p><span class="go"><span id="goAnimer">Bientôt</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
             <a class="action" href="benevoles.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><h3>Donner un coup de main</h3><p id="texteBenevoles">Rejoignez l'équipe de bénévoles et choisissez vos créneaux.</p><span class="go"><span id="goBenevoles">Devenir bénévole</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
         </div>
     </div>
@@ -170,7 +170,7 @@ function mettreAJourCartes() {
         : 'Le programme sera annoncé prochainement.');
     ecrire('texteAnimer', ouvert('propositionsTables')
         ? "Vous menez des parties ? Proposez votre table à l'équipe organisatrice."
-        : 'La proposition de table viendra bientôt.');
+        : 'Les propositions de tables ouvriront bientôt.');
     ecrire('goAnimer', ouvert('propositionsTables') ? 'Proposer une table' : 'Bientôt');
     ecrire('texteBenevoles', ouvert('benevoles')
         ? "Rejoignez l'équipe de bénévoles et choisissez vos créneaux."

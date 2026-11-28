@@ -113,10 +113,10 @@ test('chaque interrupteur est branché : un bouton fermé est remplacé par un t
   assert.match(js, /function ouvert\(nom\)/);
   assert.match(js, /return defauts\[nom\] === true;/);   // prudent : inconnu = fermé (comportement détaillé dans migration-008.test.js)
   assert.match(lire('programme.html'), /ouvert\('propositionsTables'\)/);
-  assert.match(lire('programme.html'), /La proposition de table viendra bientôt\./);
+  assert.match(lire('programme.html'), /Les propositions de tables ouvriront bientôt\./);
   assert.match(lire('programme.html'), /ouvert\('inscriptionsTables'\)/);
   assert.match(lire('espace-mj.html'), /ouvert\('propositionsTables'\)/);
-  assert.match(lire('espace-mj.html'), /La proposition de table viendra bientôt\./);
+  assert.match(lire('espace-mj.html'), /Les propositions de tables ouvriront bientôt\./);
   assert.match(lire('infos.html'), /ouvert\('repas'\)/);
 });
 
@@ -132,7 +132,7 @@ test('l\'accueil est la vraie page d\'accueil : plus de maquette, menu complet, 
   assert.match(accueil, /ouvert\('inscriptionsTables'\)/);
   assert.match(accueil, /ouvert\('propositionsTables'\)/);
   assert.match(accueil, /ouvert\('benevoles'\)/);
-  assert.match(accueil, /id="texteAnimer">La proposition de table viendra bientôt\./, 'par défaut (sans JavaScript) rien d\'ouvert n\'est promis');
+  assert.match(accueil, /id="texteAnimer">Les propositions de tables ouvriront bientôt\./, 'par défaut (sans JavaScript) rien d\'ouvert n\'est promis');
 });
 
 test('le programme vide ne propose que ce qui est ouvert (plus de lien « proposer une table » quand c\'est fermé)', () => {

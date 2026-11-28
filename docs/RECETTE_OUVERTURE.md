@@ -6,10 +6,10 @@ Cocher chaque ligne. En cas d'écart : noter la page, l'heure et la capture, san
 
 ## 1. Visiteur (navigation privée, sans compte)
 
-- [ ] **Accueil** : menu complet (Accueil, Programme, Infos, Bénévoles, Se connecter) ; titre du menu « SOUS L'ŒIL DE MÉLUSINE » avec « ŒIL » en clair ; trois cartes : Jouer = « Le programme sera annoncé prochainement. », Animer = « La proposition de table viendra bientôt. », Donner un coup de main = « Devenir bénévole ».
-- [ ] **Programme** : « Le programme est en préparation », phrase « vous pouvez vous inscrire comme bénévole » **sans** « proposer une table » ; « La proposition de table viendra bientôt. ».
-- [ ] **Infos** : bouton « Voir le programme » (sans « et s'inscrire ») ; repas : « L'inscription au repas viendra bientôt. ».
-- [ ] **Espace MJ** (adresse `espace-mj.html`) : « La proposition de table viendra bientôt. », aucun formulaire.
+- [ ] **Accueil** : menu complet (Accueil, Programme, Infos, Bénévoles, Se connecter) ; titre du menu « SOUS L'ŒIL DE MÉLUSINE » avec « ŒIL » en clair ; trois cartes : Jouer = « Le programme sera annoncé prochainement. », Animer = « Les propositions de tables ouvriront bientôt. », Donner un coup de main = « Devenir bénévole ».
+- [ ] **Programme** : « Le programme est en préparation », phrase « vous pouvez vous inscrire comme bénévole » **sans** « proposer une table » ; « Les propositions de tables ouvriront bientôt. ».
+- [ ] **Infos** : bouton « Voir le programme » (sans « et s'inscrire ») ; repas : « Les inscriptions au repas ouvriront bientôt. ».
+- [ ] **Espace MJ** (adresse `espace-mj.html`) : « Les propositions de tables ouvriront bientôt. », aucun formulaire.
 - [ ] **Bénévoles** : 9 créneaux avec les places ; les pseudos des inscrits sont visibles, **jamais d'adresse e-mail**.
 - [ ] **Téléphone** (ou fenêtre étroite) : menu replié, titre sur deux lignes, aucun défilement horizontal.
 

@@ -198,7 +198,7 @@ function updateMJButton() {
     var btn = document.getElementById('mjProposerBtn');
     if (!ouvert('propositionsTables')) {
         // Propositions pas encore ouvertes : le bouton est remplacé par un texte simple (visible de tous)
-        btn.innerHTML = '<p style="color:var(--text-muted);font-size:16px;margin:0">La proposition de table viendra bientôt.</p>';
+        btn.innerHTML = '<p style="color:var(--text-muted);font-size:16px;margin:0">Les propositions de tables ouvriront bientôt.</p>';
         btn.style.display = 'block';
         return;
     }
@@ -723,7 +723,7 @@ function renderProgramme(items) {
             // Inscriptions aux tables pas encore ouvertes : texte simple à la place des boutons
             // (les personnes déjà inscrites, ou MJ de la table, gardent leur état et leur bouton Annuler)
             if (!ouvert('inscriptionsTables') && !estMJ && !monInscription) {
-                btn = '<span class="badge badge-attente" style="font-size:11px">Inscriptions bientôt</span>';
+                btn = '<span class="badge badge-attente" style="font-size:11px">Inscriptions bientôt ouvertes</span>';
             }
 
             // Liste des inscrits à cette table (pseudos publics)
