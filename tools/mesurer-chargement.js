@@ -11,8 +11,6 @@
 //     fait des requêtes en plus, il n'est donc pas mesuré ici ;
 //   - les durées dépendent du réseau et de la machine qui lance la mesure : comparer AVANT / APRÈS
 //     sur la même machine, pas des chiffres absolus ;
-//   - le rideau d'accès équipe est contourné en posant son jeton (public, c'est l'empreinte du dépôt)
-//     dans le navigateur de test ; ça ne modifie pas le site.
 //
 // Utilisation (depuis la racine du dépôt, Node 22 ou plus, Chrome installé) :
 //   node tools/mesurer-chargement.js                  → programme.html et benevoles.html, 5 essais
@@ -114,9 +112,6 @@ const mediane = (a) => { const t = a.filter((x) => x !== null).sort((x, y) => x 
   try {
     const onglet = await ouvrirOnglet();
     await onglet.envoyer('Page.enable'); await onglet.envoyer('Network.enable'); await onglet.envoyer('Runtime.enable');
-    // Jeton du rideau d'accès (valeur publique du dépôt, lue dans acces.js), posé avant tout script de la page.
-    const empreinte = /var EMPREINTE = '([0-9a-f]+)'/.exec(fs.readFileSync(path.join(RACINE, 'acces.js'), 'utf8'))[1];
-    await onglet.envoyer('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('melusine_acces','" + empreinte + "')}catch(e){}" });
 
     for (const page of pages) {
       const froid = []; const chaud = []; let reqFroid = 0; let reqChaud = 0;

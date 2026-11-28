@@ -260,7 +260,16 @@ function updateMJView() {
     document.getElementById('mjBientot').style.display = ferme ? 'block' : 'none';
     if (ferme) {
         document.getElementById('mjLoginPrompt').style.display = 'none';
-        document.getElementById('mjContent').style.display = 'none';
+        var contenu = document.getElementById('mjContent');
+        if (user) {
+            // Seule la liste « Mes propositions » reste visible (formulaire et introductions cachés) :
+            // un MJ qui a déjà proposé une table continue de suivre son statut.
+            Array.prototype.forEach.call(contenu.querySelectorAll('.section-header, .mj-intro, #mjForm, .section-inner > p'), function(el) { el.style.display = 'none'; });
+            contenu.style.display = 'block';
+            loadMesPropositions();
+        } else {
+            contenu.style.display = 'none';
+        }
         return;
     }
 

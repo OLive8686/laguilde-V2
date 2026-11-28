@@ -673,7 +673,7 @@ function renderProgramme(items) {
                 // L'utilisateur est MJ de cette table → pas de bouton d'inscription
                 btn = '<span class="badge badge-inscrit" style="background:var(--accent-light);color:var(--accent-text)">🎲 Vous êtes MJ</span>';
                 // Mais il peut inscrire un accompagnant
-                if (APP.accompagnants && APP.accompagnants.length > 0) {
+                if (ouvert('inscriptionsTables') && APP.accompagnants && APP.accompagnants.length > 0) {
                     btn += '<button class="btn btn-small btn-outline" style="margin-top:6px;font-size:12px" onclick="handleInscrire(\'' + esc(item.creneau) + '\',\'' + esc(item.jeu) + '\')">Inscrire un accompagnant</button>';
                 }
             } else if (monInscription) {
@@ -682,7 +682,7 @@ function renderProgramme(items) {
                 btn = '<span class="badge badge-inscrit">' + statutLabel + '</span>'
                     + '<button class="btn btn-small btn-red" style="margin-top:6px" onclick="annulerInscription(\'' + esc(item.creneau) + '\',\'' + esc(item.jeu) + '\')">Annuler</button>';
                 // Bouton pour inscrire un accompagnant (si l'utilisateur en a)
-                if (APP.accompagnants && APP.accompagnants.length > 0) {
+                if (ouvert('inscriptionsTables') && APP.accompagnants && APP.accompagnants.length > 0) {
                     btn += '<button class="btn btn-small btn-outline" style="margin-top:6px;font-size:12px" onclick="handleInscrire(\'' + esc(item.creneau) + '\',\'' + esc(item.jeu) + '\')">Inscrire un accompagnant</button>';
                 }
             } else {
@@ -704,7 +704,8 @@ function renderProgramme(items) {
             }
 
             // Inscriptions aux tables pas encore ouvertes : texte simple à la place des boutons
-            if (!ouvert('inscriptionsTables')) {
+            // (les personnes déjà inscrites, ou MJ de la table, gardent leur état et leur bouton Annuler)
+            if (!ouvert('inscriptionsTables') && !estMJ && !monInscription) {
                 btn = '<span class="badge badge-attente" style="font-size:11px">Inscriptions bientôt</span>';
             }
 

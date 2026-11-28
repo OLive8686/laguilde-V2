@@ -54,6 +54,12 @@ WITH verifs (n, name, ok, detail) AS (
                  WHERE table_schema = 'public' AND table_name = 'programme_public' AND column_name = 'est_ma_table'),
          'attendu : présente'
   UNION ALL
+  SELECT 7, 'vue programme_public : colonne ' || c || ' présente (nécessaire à l''affichage)',
+         EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_schema = 'public' AND table_name = 'programme_public' AND column_name = c),
+         'attendu : présente'
+  FROM (VALUES ('creneau'), ('jeu'), ('mj'), ('systeme'), ('description'), ('places'), ('statut_table')) AS cols(c)
+  UNION ALL
   SELECT 8, 'vue ' || v || ' : lecture seule pour ' || r,
          has_table_privilege(r, 'public.' || v, 'SELECT') = true
          AND NOT has_table_privilege(r, 'public.' || v, 'INSERT')

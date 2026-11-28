@@ -384,7 +384,8 @@ function renderRepas(allData) {
     section.style.display = 'block';
 
     // Inscription au repas pas encore ouverte : texte simple à la place du compteur et du bouton
-    if (!ouvert('repas')) {
+    var dejaInscritRepas = !!(APP.currentUser && allData && (allData.mes_repas || []).length);
+    if (!ouvert('repas') && !dejaInscritRepas) {
         document.getElementById('repasCount').parentNode.style.display = 'none';
         document.getElementById('repasBtn').innerHTML = '<p style="font-size:15px;color:var(--text-muted);margin:0">L\'inscription au repas viendra bientôt.</p>';
         return;
@@ -411,7 +412,7 @@ function renderRepas(allData) {
     if (principalInscrit) {
         html += '<span class="badge badge-inscrit" style="font-size:13px;margin-right:8px">Inscrit·e</span>';
         html += '<button class="btn btn-small btn-red" onclick="annulerRepas()">Annuler</button>';
-    } else {
+    } else if (ouvert('repas')) {
         html += '<button class="btn btn-small btn-green" onclick="handleInscrireRepas()">S\'inscrire au repas</button>';
     }
 
@@ -426,7 +427,7 @@ function renderRepas(allData) {
             if (accInscrit) {
                 html += '<div style="margin:4px 0">' + escHtml(a.nom_accompagnant) + ' <span class="badge badge-inscrit" style="font-size:11px">Inscrit</span> '
                     + '<span style="color:var(--red);cursor:pointer;font-size:12px" onclick="annulerRepas(\'' + esc(a.nom_accompagnant) + '\')">Annuler</span></div>';
-            } else {
+            } else if (ouvert('repas')) {
                 html += '<div style="margin:4px 0">' + escHtml(a.nom_accompagnant) + ' '
                     + '<span style="color:var(--green);cursor:pointer;font-size:12px" onclick="doInscrireRepasAccompagnant(\'' + esc(a.nom_accompagnant) + '\')">Inscrire</span></div>';
             }

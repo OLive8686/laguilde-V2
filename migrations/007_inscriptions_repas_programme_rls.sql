@@ -149,3 +149,11 @@ DROP POLICY IF EXISTS repas_select_public        ON public.repas;
 DROP POLICY IF EXISTS repas_insert_auth          ON public.repas;
 DROP POLICY IF EXISTS programme_select_public    ON public.programme;
 DROP POLICY IF EXISTS programme_insert_auth      ON public.programme;
+
+-- ── 6. À RELIRE : colonnes exposées au public par la vue programme_public ──
+-- Cette liste est construite automatiquement. La lire : AUCUNE colonne de contact (adresse, téléphone,
+-- identifiant Discord, etc.) ne doit y figurer. Si c'est le cas, signaler avant d'ouvrir le programme.
+SELECT column_name AS colonnes_publiques_de_programme_public
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'programme_public'
+ORDER BY ordinal_position;
