@@ -614,13 +614,13 @@ async function _fetchAllDataImpl() {
         // --- Requêtes publiques (pas besoin d'être connecté) ---
         var queries = [
             /* 0 */ supabase.from('config').select('*'),
-            /* 1 */ supabase.from('programme').select('*').or('statut_table.eq.validé,statut_table.eq.,statut_table.is.null'),
-            /* 2 */ supabase.from('inscriptions').select('nom, creneau, jeu, statut, type_inscrit, nom_accompagnant').in('statut', ['inscrit', 'attente']),
+            /* 1 */ supabase.from('programme_public').select('*').or('statut_table.eq.validé,statut_table.eq.,statut_table.is.null'),   // vue SANS e-mail du MJ, tables validées seulement (migration 007)
+            /* 2 */ supabase.from('inscriptions_publiques').select('nom, creneau, jeu, statut, type_inscrit, nom_accompagnant').in('statut', ['inscrit', 'attente']),
             /* 3 */ supabase.from('creneaux_benevoles').select('*'),
             /* 4 */ supabase.from('benevoles_publics').select('*'),   // vue SANS e-mail (migration 006) : la table benevoles n'est plus lisible par les visiteurs
             /* 5 */ supabase.from('restauration').select('*'),
             /* 6 */ supabase.from('animations').select('*'),
-            /* 7 */ supabase.from('repas').select('*').eq('statut', 'inscrit')
+            /* 7 */ supabase.from('repas_publics').select('*').eq('statut', 'inscrit')
         ];
 
         // --- Requêtes privées (seulement si connecté) ---
@@ -689,11 +689,16 @@ async function _fetchAllDataImpl() {
             c.noms_inscrits = benNoms[c.creneau] || [];
         });
 
+        // Si le programme ou les inscriptions n'ont pas pu être lus (ex. vue absente), les places restantes
+        // seraient FAUSSES (tout paraîtrait libre) : on ne fournit pas de programme plutôt qu'un faux.
+        var programmeErreur = !!((results[1] && results[1].error) || (results[2] && results[2].error));
+
         // Construire l'objet de retour compatible avec l'ancien format
         var allData = {
             ok: true,
             config: config,
-            programme: programmeRows,
+            programme: programmeErreur ? null : programmeRows,
+            programme_erreur: programmeErreur,
             inscriptions_publiques: inscriptionsRows,
             inscriptions: inscriptionsRows,  // alias pour compatibilité
             creneaux_benevoles: creneauxBen,

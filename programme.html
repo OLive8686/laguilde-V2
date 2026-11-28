@@ -301,9 +301,9 @@ function showChoixModal(creneau, jeu) {
             && (mi.statut === 'inscrit' || mi.statut === 'attente')
             && (!mi.nom_accompagnant || mi.nom_accompagnant.trim() === '');
     });
+    // est_ma_table : calculé par la base d'après le jeton (la vue publique ne donne plus l'e-mail du MJ)
     var estMJCreneau = APP.currentUser && _allProgramme.some(function(p) {
-        return p.creneau === creneau && p.email_mj &&
-            p.email_mj.toLowerCase() === APP.currentUser.email.toLowerCase() && p.statut_table !== 'refusé';
+        return p.creneau === creneau && p.est_ma_table && p.statut_table !== 'refusé';
     });
     var options = '';
     if (!dejaInscritCreneau && !estMJCreneau) {
@@ -507,6 +507,10 @@ async function refreshProgramme() {
             _allProgramme = allData.programme;
             // Les places sont déjà calculées dans fetchAllData (_fetchAllDataImpl)
             renderProgramme(allData.programme);
+        } else {
+            // Pas de données fiables : message d'erreur plutôt qu'un programme vide ou des places fausses
+            document.getElementById('programmeGrid').innerHTML =
+                '<p style="text-align:center;color:var(--text-muted);font-size:16px;padding:40px 0">Impossible de charger le programme pour le moment. Rechargez la page dans quelques instants.</p>';
         }
     } catch(e) {
         console.warn('Erreur chargement programme:', e);
@@ -657,8 +661,7 @@ function renderProgramme(items) {
             }
 
             // Vérifier si l'utilisateur est MJ de cette table
-            var estMJ = APP.currentUser && item.email_mj &&
-                item.email_mj.toLowerCase() === APP.currentUser.email.toLowerCase();
+            var estMJ = APP.currentUser && item.est_ma_table;
 
             // Bouton d'inscription adapté au statut
             var btn;
