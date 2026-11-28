@@ -19,7 +19,7 @@ Le site est public. L'ouverture aux inscriptions se règle **bouton par bouton, 
 
 ## Ce qui reste hors des moteurs de recherche
 
-Les balises `noindex` sont conservées sur `admin.html`, `mes-inscriptions.html` (page personnelle) et `accueil-2027.html` (maquette). Les autres pages sont indexables.
+Les balises `noindex` sont conservées sur `admin.html` et `mes-inscriptions.html` (pages d'administration et personnelle). Les autres pages, accueil compris, sont indexables.
 
 ## Retrouver l'ancien rideau
 

@@ -97,9 +97,9 @@ test('le rideau d\'accès est retiré : plus de acces.js, plus de référence da
   }
 });
 
-test('seules les pages d\'administration, personnelles ou provisoires restent hors des moteurs de recherche', () => {
+test('seules les pages d\'administration et personnelles restent hors des moteurs de recherche', () => {
   const noindex = fs.readdirSync(racine).filter((x) => x.endsWith('.html') && /name="robots" content="noindex"/.test(lire(x))).sort();
-  assert.deepEqual(noindex, ['accueil-2027.html', 'admin.html', 'mes-inscriptions.html']);
+  assert.deepEqual(noindex, ['admin.html', 'mes-inscriptions.html']);
 });
 
 test('les interrupteurs d\'ouverture sont tous fermés sauf décision contraire (propositions, tables, repas)', () => {
@@ -118,4 +118,19 @@ test('chaque interrupteur est branché : un bouton fermé est remplacé par un t
   assert.match(lire('espace-mj.html'), /ouvert\('propositionsTables'\)/);
   assert.match(lire('espace-mj.html'), /La proposition de table viendra bientôt\./);
   assert.match(lire('infos.html'), /ouvert\('repas'\)/);
+});
+
+// ── Page d'accueil (ex-maquette accueil-2027) ──
+
+test('l\'accueil est la vraie page d\'accueil : plus de maquette, menu complet, cartes liées aux interrupteurs', () => {
+  assert.ok(!fs.existsSync(path.join(racine, 'accueil-2027.html')), 'accueil-2027.html doit avoir disparu');
+  const accueil = lire('index.html');
+  assert.doesNotMatch(accueil, /maquette-tag|MAQUETTE|accueil-2027/, 'aucune trace de la maquette');
+  assert.doesNotMatch(accueil, /name="robots"/, 'l\'accueil doit être indexable');
+  for (const lien of ['programme.html', 'infos.html', 'benevoles.html']) assert.ok(accueil.includes('href="' + lien + '"'), 'menu : ' + lien);
+  for (const id of ['texteJouer', 'texteAnimer', 'goAnimer', 'texteBenevoles', 'goBenevoles']) assert.ok(accueil.includes('id="' + id + '"'), id);
+  assert.match(accueil, /ouvert\('inscriptionsTables'\)/);
+  assert.match(accueil, /ouvert\('propositionsTables'\)/);
+  assert.match(accueil, /ouvert\('benevoles'\)/);
+  assert.match(accueil, /id="texteAnimer">La proposition de table viendra bientôt\./, 'par défaut (sans JavaScript) rien d\'ouvert n\'est promis');
 });

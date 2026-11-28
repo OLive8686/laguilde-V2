@@ -1,6 +1,6 @@
 # Design v2 (maquettes) : ce qui est fait, ce qui reste
 
-Direction retenue : **A « Affiche » pour l'accueil, B « Éditorial » pour les pages d'usage.** Trois pages sont maquettées sur la branche `feature/design-v2`. Rien n'est en production.
+Direction retenue : **A « Affiche » pour l'accueil, B « Éditorial » pour les pages d'usage.** **Mise à jour du 28/11/2026 : l'accueil est en production** (la maquette `accueil-2027.html` est devenue `index.html`, la bannière « maquette » et la balise `noindex` sont retirées ; l'ancien accueil reste archivé dans `index.2026.html`). Les **textes de l'accueil restent des propositions** à valider par l'association. Les autres pages (bénévoles, espace MJ, mes inscriptions, admin, aide) ne sont pas encore toutes passées au style « Éditorial ».
 
 ## Ce qui est livré
 
