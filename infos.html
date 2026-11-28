@@ -130,7 +130,7 @@
                 </div>
             </div>
             <div class="animate-on-scroll" style="text-align:center;margin-top:32px">
-                <a href="programme.html" class="btn btn-primary">Voir le programme et s'inscrire</a>
+                <a href="programme.html" class="btn btn-primary" id="lienProgrammeInfos">Voir le programme</a>
             </div>
         </div>
     </section>
@@ -234,6 +234,9 @@ window.onPageInit = async function() {
         renderRestauration(allData.restauration || null);
         renderAnimations(allData.animations || null);
         renderRepas(allData);
+        // Le libellé du lien ne promet une inscription que lorsque les inscriptions aux tables sont ouvertes
+        var lienProgramme = document.getElementById('lienProgrammeInfos');
+        if (lienProgramme && ouvert('inscriptionsTables')) lienProgramme.textContent = "Voir le programme et s'inscrire";
     } else {
         // Fallback : appels séparés si le groupé échoue
         var results = await Promise.all([fetchConfig(), fetchSheetData('restauration'), fetchSheetData('animations')]);
@@ -387,6 +390,7 @@ function renderRepas(allData) {
     var dejaInscritRepas = !!(APP.currentUser && allData && (allData.mes_repas || []).length);
     if (!ouvert('repas') && !dejaInscritRepas) {
         document.getElementById('repasCount').parentNode.style.display = 'none';
+        document.getElementById('repasDesc').textContent = 'Repas chaud le samedi soir.';   // pas de « inscription recommandée » tant que c'est fermé
         document.getElementById('repasBtn').innerHTML = '<p style="font-size:15px;color:var(--text-muted);margin:0">L\'inscription au repas viendra bientôt.</p>';
         return;
     }

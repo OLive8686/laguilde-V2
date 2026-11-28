@@ -134,3 +134,18 @@ test('l\'accueil est la vraie page d\'accueil : plus de maquette, menu complet, 
   assert.match(accueil, /ouvert\('benevoles'\)/);
   assert.match(accueil, /id="texteAnimer">La proposition de table viendra bientôt\./, 'par défaut (sans JavaScript) rien d\'ouvert n\'est promis');
 });
+
+test('le programme vide ne propose que ce qui est ouvert (plus de lien « proposer une table » quand c\'est fermé)', () => {
+  const p = lire('programme.html');
+  assert.match(p, /function suiteProgrammeVide\(\)/);
+  assert.match(p, /if \(ouvert\('benevoles'\)\) ouvertes\.push\(lienBenevoles\);/);
+  assert.match(p, /if \(ouvert\('propositionsTables'\)\) ouvertes\.push\(lienPropositions\);/);
+  assert.doesNotMatch(p, /ou <a href="espace-mj\.html"/, 'le lien vers l\'espace MJ ne doit plus être écrit en dur dans le texte');
+});
+
+test('la page Infos ne promet une inscription (tables, repas) que quand elle est ouverte', () => {
+  const i = lire('infos.html');
+  assert.match(i, /id="lienProgrammeInfos">Voir le programme<\/a>/, 'libellé par défaut = sans promesse');
+  assert.match(i, /if \(lienProgramme && ouvert\('inscriptionsTables'\)\)/);
+  assert.match(i, /repasDesc'\)\.textContent = 'Repas chaud le samedi soir\.'/);
+});

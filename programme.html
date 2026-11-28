@@ -525,6 +525,20 @@ async function refreshProgramme() {
 }
 
 /**
+ * Phrase qui suit « tables annoncées prochainement » quand le programme est vide : ne propose QUE ce qui est ouvert
+ * (interrupteurs de la table config, panneau Admin → Ouvertures). Rien d'ouvert = pas de phrase.
+ * @returns {string} Fragment HTML (avec saut de ligne) ou chaîne vide
+ */
+function suiteProgrammeVide() {
+    var lienBenevoles = '<a href="benevoles.html" style="color:var(--gold)">vous inscrire comme bénévole</a>';
+    var lienPropositions = '<a href="espace-mj.html" style="color:var(--gold)">proposer une table</a>';
+    var ouvertes = [];
+    if (ouvert('benevoles')) ouvertes.push(lienBenevoles);
+    if (ouvert('propositionsTables')) ouvertes.push(lienPropositions);
+    return ouvertes.length ? '<br>En attendant, vous pouvez ' + ouvertes.join(' ou ') + '.' : '';
+}
+
+/**
  * Affiche le programme dans le DOM : onglets de filtrage par créneau + cartes de jeu.
  * Chaque carte affiche : nom du jeu, MJ, système, description, places restantes,
  * et un bouton d'inscription (ou liste d'attente si complet).
@@ -536,7 +550,7 @@ function renderProgramme(items) {
         document.getElementById('programmeGrid').innerHTML =
             '<div style="text-align:center;color:var(--text-muted);padding:60px 20px">' +
             '<p style="font-size:20px;margin-bottom:12px">Le programme est en préparation</p>' +
-            '<p style="font-size:15px;line-height:1.6">Les tables de jeu seront annoncées prochainement.<br>En attendant, vous pouvez <a href="benevoles.html" style="color:var(--gold)">vous inscrire comme bénévole</a> ou <a href="espace-mj.html" style="color:var(--gold)">proposer une table</a>.</p>' +
+            '<p style="font-size:15px;line-height:1.6">Les tables de jeu seront annoncées prochainement.' + suiteProgrammeVide() + '</p>' +
             '</div>';
         document.getElementById('programmeTabs').innerHTML = '';
         return;
