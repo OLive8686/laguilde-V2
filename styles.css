@@ -38,7 +38,10 @@ a{color:var(--gold);text-decoration:none;transition:color var(--transition)} a:h
 /* Logo de La Guilde : fond transparent ; en thème sombre, le navigateur charge la version à bordeaux éclairci (<picture>) */
 .nav-brand picture{display:flex}
 .nav-brand img{width:46px;height:auto}
-.nav-brand span{font-family:var(--font-display);font-size:19px;color:var(--accent-text);letter-spacing:1px}
+.nav-brand span{font-family:var(--font-display);font-size:19px;color:var(--accent-text);letter-spacing:1px;white-space:nowrap}
+/* Le nom de la convention est long : on le réduit quand la place manque (menu à gauche, liens à droite) */
+@media(max-width:1180px){.nav-brand span{font-size:16px;letter-spacing:.5px}}
+@media(max-width:700px){.nav-brand span{font-size:13px;letter-spacing:.3px;white-space:normal;line-height:1.15;max-width:130px}}
 .nav-links{display:flex;gap:6px;list-style:none;align-items:center}
 .nav-links a{font-family:var(--font-heading);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--cream);padding:8px 12px;border-radius:6px;transition:all var(--transition)}
 .nav-links a:hover,.nav-links a.active{color:var(--gold);background:rgb(var(--accent-rgb) / 0.08)}
