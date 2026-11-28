@@ -41,7 +41,7 @@ La liste est dans `acces.js`, constante `PAGES_OUVERTES` : **accueil (index), b�
 
 Pour ouvrir une page de plus : l'ajouter à `PAGES_OUVERTES`, retirer sa balise « noindex » (sauf pages personnelles comme mes inscriptions), puis lancer `node --test "tests/*.test.js"` (`tests/acces.test.js` contient la liste attendue : la mettre à jour).
 
-**Rappel : fermer une page ne protège rien.** L'API de la base reste joignable par tous ; seules les règles RLS protègent les données (voir `docs/RLS_AUDIT.md`). **Avant d'ouvrir une page qui collecte des données, la migration RLS de sa table doit être appliquée** : bénévoles = migration 006 (puis seulement publier le site : il lit la vue créée par la 006) ; programme, infos (repas), inscriptions et espace MJ = migration 007, à écrire et appliquer avant leur ouverture.
+**Rappel : fermer une page ne protège rien.** L'API de la base reste joignable par tous ; seules les règles RLS protègent les données (voir `docs/RLS_AUDIT.md`). **Avant d'ouvrir une page qui collecte des données, la migration RLS de sa table doit être appliquée** : bénévoles = migration 006 (puis seulement publier le site : il lit la vue créée par la 006) ; programme, infos (repas), inscriptions et espace MJ = migration 007 (écrite, non appliquée), à appliquer avant leur ouverture.
 
 ## Retirer le rideau au lancement public
 

@@ -13,9 +13,9 @@ La base est interrogée **directement par le navigateur** avec une clé publique
 | `accompagnants` | parent + admin | parent | Bon | — |
 | `creneaux_benevoles` | publique (sans donnée perso) | admin | Bon | — |
 | `benevoles` | **publique, e-mails compris** | **tout connecté, n'importe quel e-mail** | **À corriger** : migration 006 (préparée) | Appliquer avant l'ouverture aux bénévoles |
-| `inscriptions` | **publique, e-mails compris** | **tout connecté, n'importe quel e-mail** | **À corriger** : migration 007 (à écrire) | Avant l'ouverture des inscriptions aux tables |
-| `repas` | **publique, e-mails compris** | **tout connecté, n'importe quel e-mail** | **À corriger** : migration 007 | Idem |
-| `programme` | **publique : propositions en attente et e-mail des MJ lisibles** | **tout connecté, y compris `statut_table = 'validé'`** ; modification : admin | **À corriger** : migration 007 | Avant l'ouverture aux MJ |
+| `inscriptions` | **publique, e-mails compris** | **tout connecté, n'importe quel e-mail** | **À corriger** : migration 007 (préparée, non appliquée) | Avant l'ouverture des inscriptions aux tables |
+| `repas` | **publique, e-mails compris** | **tout connecté, n'importe quel e-mail** | **À corriger** : migration 007 (préparée) | Idem |
+| `programme` | **publique : propositions en attente et e-mail des MJ lisibles** | **tout connecté, y compris `statut_table = 'validé'`** ; modification : admin | **À corriger** : migration 007 (préparée) | Avant l'ouverture aux MJ |
 | `config`, `animations`, `restauration`, `audit_log`, `recap_email_log` | non relues dans cette lecture | — | À relire | `audit_log` : 1 règle ; `recap_email_log` : aucune règle (accès fermé, voulu) |
 
 Les conditions ont été lues tronquées (160 caractères) : le texte complet des règles `*_update_own` et `*_select_own` n'a pas été relu.
