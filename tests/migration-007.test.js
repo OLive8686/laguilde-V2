@@ -69,7 +69,7 @@ test('lecture et insertion sont réservées à authenticated et liées à l\'e-m
 });
 
 test('une proposition de table ne peut être insérée qu\'en attente (sauf admin)', () => {
-  const regle = m.match(/CREATE POLICY programme_insert_own[\s\S]*?\);\n/);
+  const regle = m.match(/CREATE POLICY programme_insert_own[\s\S]*?\);\r?\n/);   // \r? : fins de ligne Windows tolérées
   assert.ok(regle);
   assert.match(regle[0], /public\.is_admin\(\)/);
   assert.match(regle[0], /statut_table = 'en_attente'/);
