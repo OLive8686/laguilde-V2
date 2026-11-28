@@ -66,8 +66,8 @@ test('developperComptes : n lignes SANS nom par ligne de comptage, bornées', ()
 });
 
 test('un visiteur n\'a aucun nom dans les listes : bénévoles et tables', () => {
-  assert.match(js, /c\.noms_inscrits = \(benNoms\[c\.creneau\] \|\| \[\]\)\.filter\(function\(nom\) \{ return nom; \}\);/);
-  assert.match(lire('programme.html'), /i\.statut === 'inscrit' && i\.nom;/);
+  assert.match(js, /c\.noms_inscrits = connecte \? \(benNoms\[c\.creneau\] \|\| \[\]\)\.filter\(function\(nom\) \{ return nom; \}\) : \[\];/);   // visiteur = aucun nom, règle explicite
+  assert.match(lire('programme.html'), /i\.statut === 'inscrit' && APP\.currentUser;/);   // liste des inscrits : compte connecté seulement
   assert.match(lire('benevoles.html'), /Connectez-vous pour voir les personnes inscrites sur chaque créneau\./);
 });
 

@@ -10,6 +10,10 @@
 --   inscriptions_comptes  (creneau, jeu, inscrits)   : nombre de joueurs inscrits par table
 -- Elles ne contiennent AUCUN nom et sont lisibles par tout le monde (anon et authenticated).
 --
+-- COHÉRENCE : les comptages reprennent les mêmes filtres que les vues avec pseudos pour ce qui compte dans les
+-- places : bénévoles = statut 'inscrit' ; tables = statut 'inscrit' (la liste d'attente n'occupe pas de place et
+-- n'est pas comptée ici ; un compte connecté la voit dans inscriptions_publiques).
+--
 -- Cette partie est sans risque : elle ne retire aucun droit. La partie 2 (009b) retire aux visiteurs
 -- la lecture des vues qui contiennent les noms ; elle se lance APRÈS la publication du site (qui lit
 -- désormais ces vues de comptage pour les visiteurs).

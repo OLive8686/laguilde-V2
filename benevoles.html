@@ -152,7 +152,13 @@ var _engagements = {};
 // ── Callbacks app.supabase.js ────────────────────────────────────────────────
 // À la connexion ou à la déconnexion, la liste des inscrits change (noms visibles seulement une fois connecté) :
 // on relit les données au lieu de réafficher celles d'avant.
+var _connexionAffichee = null;   // l'affichage actuel est-il celui d'un compte connecté ? (null = pas encore affiché)
 async function rafraichirBenevoles() {
+    // Rien à relire tant que le premier affichage n'est pas fait, ni si l'état de connexion n'a pas changé
+    // (évite les chargements en double et les courses entre deux requêtes)
+    var maintenant = !!APP.currentUser;
+    if (_connexionAffichee === null || maintenant === _connexionAffichee) return;
+    _connexionAffichee = maintenant;
     if (window.invalidateCache) invalidateCache();
     updateBenevoleView(await fetchAllData());
 }
@@ -168,6 +174,7 @@ window.onPageInit = async function() {
     // UN SEUL appel API charge tout (créneaux + données utilisateur)
     var allData = await fetchAllPublic();
     updateBenevoleView(allData);
+    _connexionAffichee = !!APP.currentUser;   // premier affichage fait : les connexions suivantes peuvent relire
 };
 
 // ── Affichage conditionnel ──────────────────────────────────────────────────

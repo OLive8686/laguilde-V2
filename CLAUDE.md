@@ -82,7 +82,7 @@ Node seul (18 ou plus), **aucune dépendance à installer**. Depuis la racine du
 node --test "tests/*.test.js"
 ```
 
-(Sous Node 24, `node --test tests/` sans motif échoue : garder les guillemets et le motif.) 46 tests :
+(Sous Node 24, `node --test tests/` sans motif échoue : garder les guillemets et le motif.) Environ 100 tests (le nombre exact s'affiche à la fin de la commande). Les principaux fichiers :
 - `tests/worker-email.test.js` (29) : échappement HTML des 10 gabarits d'e-mails avec des valeurs hostiles, sujets et liens d'agenda non échappés, authentification du Worker (403 sans ou avec mauvais secret), validation, un test de bout en bout avec un faux `fetch`. Le fichier `worker-email.js` est chargé tel quel, sans export ajouté pour les tests.
 - `tests/edition.test.js` (17) : samedi/dimanche valides, libellés calculés, cohérence entre `edition.js` et le bloc `EDITION` du Worker, liens vides masqués, liens non https refusés, plus aucune date 2026 en dur dans le code.
 
@@ -181,7 +181,7 @@ Les joueurs peuvent ajouter jusqu'à 3 accompagnants liés à leur compte :
 ## Sécurité
 État vérifié par l'audit du 18/11/2026 (lecture du dépôt ; la base et les tableaux de bord n'ont pas été consultés) :
 
-- **RLS** : seules les tables `presences` et `audit_log` ont leurs politiques versionnées (`presences.sql`, `audit_log.sql`). Pour `profiles`, `inscriptions`, `benevoles`, `repas`, `accompagnants`, `programme`, `config`, les politiques sont dans le tableau de bord Supabase : **à exporter (`pg_policies`) et à relire**, en priorité `profiles` (un utilisateur ne doit pas pouvoir se donner le rôle `admin`). Ne jamais écrire « RLS sur toutes les tables » tant que ce n'est pas vérifié
+- **RLS** : lecture complète de `pg_policies` le 28/11/2026 (`docs/RLS_AUDIT.md`). Corrigées par les migrations `004` à `009b` : `profiles` (rôle non modifiable par l'utilisateur, lecture limitée), `benevoles`, `inscriptions`, `repas`, `programme` (lecture publique d'e-mails supprimée, insertion au nom de soi, propositions toujours « en attente »), interrupteurs d'ouverture réels (008), **noms des inscrits réservés aux comptes connectés** (009a/009b : un visiteur ne voit que les tables, leur MJ et les places). Ne jamais écrire « RLS correcte partout » sans relire `pg_policies`
 - **XSS** : `escHtml()` / `esc()` dans `app.supabase.js` et les pages (échantillon vérifié). Dans `worker-email.js`, toute valeur saisie par un utilisateur insérée dans un gabarit d'e-mail passe par `escapeHtml()` (sauf sujets et liens d'agenda, volontairement) ; couvert par `tests/worker-email.test.js`. Règle : tout nouveau gabarit doit échapper ses valeurs dynamiques
 - **Session** : le jeton de session Supabase est dans `localStorage` (`melusine_session`) : lisible par tout script injecté. Limite connue, acceptée tant qu'il n'y a pas de refonte de l'authentification ; elle rend la prévention du XSS prioritaire. Aucune Content Security Policy n'est définie
 - **Race conditions** : une seule contrainte unique versionnée (`presences`). Les places des tables sont calculées côté navigateur, sans trigger de capacité : deux inscriptions simultanées peuvent dépasser la capacité (chantier de migrations préparées)

@@ -633,6 +633,7 @@ async function _fetchAllDataImpl() {
         // pour que le calcul des places restantes reste le même. Connecté : les vues avec pseudos (009b les
         // réserve aux comptes connectés).
         var connecte = !!(currentUser && currentUser.email);
+        var generationDebut = _generationCache;
         var queries = [
             /* 0 */ supabase.from('config').select('*'),
             /* 1 */ supabase.from('programme_public').select('*').or('statut_table.eq.validé,statut_table.eq.,statut_table.is.null'),   // vue SANS e-mail du MJ, tables validées seulement (migration 007)
@@ -676,7 +677,9 @@ async function _fetchAllDataImpl() {
         var programmeRows = results[1].data || [];
         var inscriptionsRows = results[2].data || [];
         if (!connecte) {
-            // Visiteur : une ligne SANS NOM par inscrit (le nombre vient de la vue de comptage)
+            // Visiteur : une ligne SANS NOM par inscrit (le nombre vient de la vue de comptage).
+            // Asymétrie voulue : seules les lignes « inscrit » existent ici (pas de liste d'attente) ; un connecté reçoit
+            // aussi les « attente » avec leurs noms. Aucune page ne doit compter les « attente » pour un visiteur.
             inscriptionsRows = developperComptes(inscriptionsRows, function(l) {
                 return { creneau: l.creneau, jeu: l.jeu, statut: 'inscrit', type_inscrit: 'principal', nom: '', nom_accompagnant: '' };
             });
@@ -723,7 +726,8 @@ async function _fetchAllDataImpl() {
             c.inscrits = ins;
             c.places_restantes = Math.max(0, maxP - ins);
             c.complet = c.places_restantes <= 0;
-            c.noms_inscrits = (benNoms[c.creneau] || []).filter(function(nom) { return nom; });   // vide pour un visiteur
+            // Visiteur : AUCUN nom (règle explicite). Connecté : tous les noms, y compris un éventuel nom vide ignoré.
+            c.noms_inscrits = connecte ? (benNoms[c.creneau] || []).filter(function(nom) { return nom; }) : [];
         });
 
         // Si le programme ou les inscriptions n'ont pas pu être lus (ex. vue absente), les places restantes
@@ -763,7 +767,7 @@ async function _fetchAllDataImpl() {
         }
 
         // Stocker dans le cache mémoire pour éviter le double-fetch
-        _allDataCache = allData;
+        if (generationDebut === _generationCache) _allDataCache = allData;   // sinon : connexion ou écriture survenue pendant le chargement
         // Et garder une copie « publique » dans le navigateur pour l'affichage instantané à la visite
         // suivante, SEULEMENT si les 8 requêtes publiques ont toutes réussi : sinon une panne réseau
         // remplacerait une bonne copie par des listes vides (« programme en préparation » à tort).
@@ -843,6 +847,7 @@ var _configCacheClient = null;
 // Cache fetchAllData en mémoire : évite le double-fetch (loadTheme + onPageInit)
 var _allDataCache = null;
 var _allDataCachePromise = null;
+var _generationCache = 0;   // incrémentée à chaque invalidation : un chargement lancé avant ne doit pas écraser le cache d'après
 
 /**
  * Invalide le cache de fetchAllData.
@@ -850,6 +855,7 @@ var _allDataCachePromise = null;
  * pour que le prochain fetchAllData() recharge les données fraîches.
  */
 function invalidateCache() {
+    _generationCache++;
     _allDataCache = null;
     _allDataCachePromise = null;
     _configCacheClient = null;

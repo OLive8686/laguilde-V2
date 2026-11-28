@@ -728,7 +728,7 @@ function renderProgramme(items) {
 
             // Liste des inscrits à cette table (pseudos publics)
             var inscritsTable = _allInscriptions.filter(function(i) {
-                return i.creneau === item.creneau && i.jeu === item.jeu && i.statut === 'inscrit' && i.nom;   // i.nom vide = visiteur : pas de liste
+                return i.creneau === item.creneau && i.jeu === item.jeu && i.statut === 'inscrit' && APP.currentUser;   // la liste des inscrits n'existe que pour un compte connecté
             });
             var inscritsHtml = '';
             if (inscritsTable.length > 0) {
