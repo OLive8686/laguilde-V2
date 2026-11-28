@@ -27,7 +27,7 @@ Le titre, la date et le lieu de l'accueil sont écrits en **texte** à côté de
 
 - La signature de l'artiste est visible sur l'illustration (en bas à droite) : **ne pas recadrer l'image de façon à la couper**.
 - Le crédit affiché est « **Illustration : Louis Hyerlé** » (`index.html`, élément `figcaption`). Y ajouter un lien vers son portfolio si l'artiste en est d'accord.
-- Confirmer par écrit avec l'artiste l'autorisation d'usage sur le site (et, si besoin, sur les autres supports).
+- Autorisation : l'image est validée et offerte gracieusement par l'auteur (confirmé par l'association le 28/11/2026). Pour d'autres supports que le site, en reparler avec lui.
 
 ## Fichiers
 

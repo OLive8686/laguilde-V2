@@ -17,7 +17,7 @@ Contrôles faits : contraste AA mesuré dans Chrome sur les trois pages en sombr
 ## Ce qui est PROVISOIRE (à valider ou fournir)
 
 - **Tous les textes de l'accueil** sont des propositions, sauf la présentation de l'événement (reprise de la page Infos). Le bandeau « MAQUETTE — textes provisoires » a été retiré à la mise en production : ces textes sont à valider.
-- **Crédit de l'illustration** : « Louis Hyerlé » affiché ; reste à confirmer **par écrit** son autorisation d'usage sur le site (voir `docs/AFFICHE.md`).
+- **Crédit de l'illustration** : « Louis Hyerlé » affiché. L'image est validée et offerte gracieusement par l'auteur (confirmé par l'association le 28/11/2026).
 - **Affiche sans lettrage** : à remplacer par la version finale.
 - Les valeurs de la table `config` (lieu, dates, tarif) restent celles de 2026 tant que la migration `010` n'est pas appliquée : la page Infos le montre.
 
