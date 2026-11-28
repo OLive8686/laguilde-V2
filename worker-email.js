@@ -93,7 +93,7 @@ const EDITION = {
   year: 2027,
   saturday: '2027-05-08',          // AAAA-MM-JJ (doit être un samedi)
   sunday:   '2027-05-09',          // AAAA-MM-JJ (doit être un dimanche)
-  venueName: 'Foyer du Porteau',
+  venueName: 'Foyer du Porteau (salle Gérard Gaschet)',
   venueCity: 'Poitiers',
   // TODO(à fournir) : horaires de l'édition, ex. 'samedi 9h-00h, dimanche 9h-17h'
   horaires: '',

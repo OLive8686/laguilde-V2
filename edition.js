@@ -34,7 +34,7 @@
     sunday:   '2027-05-09',
 
     // Lieu (nom court et ville, pour les textes courts ; l'adresse détaillée est dans « config »)
-    venueName: 'Foyer du Porteau',
+    venueName: 'Foyer du Porteau (salle Gérard Gaschet)',
     venueCity: 'Poitiers',
 
     // Liens propres à l'édition. Laisser vide ('') tant que le lien n'est pas connu :
@@ -45,6 +45,12 @@
       helloassoMeal: '',
       facebookEvent: ''
     },
+
+    // L'envoi des e-mails (confirmations, récaps, rappels) est-il en service ? Tant que c'est false,
+    // le site affiche une mention sur « Mes inscriptions » et un message après chaque inscription :
+    // l'inscription est bien enregistrée, mais aucun e-mail ne part. À passer à true quand MailerSend
+    // et les e-mails de compte Supabase sont réactivés (puis incrémenter edition.js?v=N dans les pages).
+    emailsActifs: false,
 
     // Préfixe des clés localStorage de l'outil du jour J (melusine-convention-2026.html).
     // Le changer à chaque édition évite de relire les pointages de l'année précédente.

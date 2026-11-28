@@ -44,7 +44,7 @@ REVOKE ALL ON TABLE config_backup_2026 FROM PUBLIC, anon, authenticated;
 -- Chaque UPDATE ne touche qu'une ligne existante ; si une clé n'existe pas, l'UPDATE ne
 -- modifie rien (vérifier le nombre de lignes affectées : 1 attendu).
 
-UPDATE config SET valeur = 'Foyer du Porteau'            WHERE cle = 'lieu_nom';
+UPDATE config SET valeur = 'Foyer du Porteau (salle Gérard Gaschet)' WHERE cle = 'lieu_nom';
 UPDATE config SET valeur = '__A_FOURNIR__ (adresse)'      WHERE cle = 'lieu_adresse';
 UPDATE config SET valeur = '__A_FOURNIR__ (lien Google Maps en https://…, ou vide)' WHERE cle = 'lieu_maps';
 

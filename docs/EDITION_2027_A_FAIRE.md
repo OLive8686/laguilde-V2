@@ -17,7 +17,8 @@ Les libellés (« samedi 8 mai », « 8 & 9 mai 2027 ») sont **calculés** à p
 ## Valeurs de l'édition 2027 déjà posées
 
 - Samedi **8 mai 2027**, dimanche **9 mai 2027**.
-- Lieu : **Foyer du Porteau, Poitiers**.
+- Lieu : **Foyer du Porteau (salle Gérard Gaschet), Poitiers** (l'un ou l'autre nom peut être employé, décision du 28/11/2026).
+- E-mails : `emailsActifs` dans `edition.js` vaut `false` tant que l'envoi n'est pas réactivé (MailerSend + e-mails de compte Supabase) : le site affiche alors une mention sur « Mes inscriptions » et un message après chaque inscription. À passer à `true` à la réactivation.
 - Préfixe de stockage de l'outil du jour J : `m27` (les pointages de 2026, sous `m26`, ne sont plus lus).
 
 ## À fournir par l'organisateur (rien n'a été inventé)

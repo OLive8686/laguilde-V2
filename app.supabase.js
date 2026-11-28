@@ -1795,6 +1795,17 @@ function closeChoixModal() {
  *   6. Appeler l'init spécifique de la page
  *   7. Précharger les autres pages
  */
+/**
+ * Phrase à ajouter après un message de confirmation d'inscription tant que l'envoi des e-mails n'est pas
+ * en service (EDITION.emailsActifs dans edition.js). Vide quand les e-mails sont actifs.
+ * @returns {string} Texte à concaténer au message (avec un espace devant), ou ''
+ */
+function mentionEmails() {
+    return (window.EDITION && window.EDITION.emailsActifs === false)
+        ? ' Les e-mails de confirmation ne sont pas encore activés.'
+        : '';
+}
+
 // Pages dont l'accès dépend du rôle : elles doivent connaître le rôle RÉEL avant de s'initialiser.
 var PAGES_SELON_ROLE = ['admin.html', 'espace-mj.html', 'mes-inscriptions.html'];
 
@@ -1955,7 +1966,7 @@ async function initApp() {
 function prefetchAllPages() {
     // Attendre 1 seconde après le rendu pour ne pas concurrencer le contenu visible
     setTimeout(function() {
-        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=3', 'edition.js?v=1', 'app.supabase.js?v=6'];
+        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=3', 'edition.js?v=2', 'app.supabase.js?v=6'];
         var current = location.pathname.split('/').pop() || 'index.html';
         pages.forEach(function(page) {
             if (page === current) return;
@@ -2013,6 +2024,7 @@ window.fetchSheetData = fetchSheetData;
 window.fetchConfig = fetchConfig;
 window.fetchAllPublic = fetchAllPublic;
 window.readPublicCache = readPublicCache;
+window.mentionEmails = mentionEmails;
 window.versCachePublic = versCachePublic;
 window.fetchAllData = fetchAllData;
 window.fetchRole = fetchRole;

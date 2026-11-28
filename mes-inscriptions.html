@@ -119,7 +119,10 @@
     <!-- Bouton récap email (visible si connecté) -->
     <div id="recapBtnSection" style="display:none;text-align:center;padding:24px 24px 0">
         <button class="btn btn-primary" onclick="envoyerRecap()" id="recapBtn">📧 Recevoir par email le détail de mes inscriptions</button>
-        <p style="color:var(--text-muted);font-size:13px;margin-top:8px">Un récap complet avec liens agenda sera envoyé à votre adresse email.</p>
+        <p id="recapNote" style="color:var(--text-muted);font-size:13px;margin-top:8px">Un récap complet avec liens agenda sera envoyé à votre adresse email.</p>
+        <p id="emailsInactifs" style="display:none;color:var(--text-muted);font-size:14px;margin:12px auto 0;max-width:560px;line-height:1.5">
+            <strong>L'envoi des e-mails n'est pas encore activé.</strong> Vos inscriptions sont bien enregistrées et s'affichent sur cette page, mais vous ne recevrez pas d'e-mail pour le moment.
+        </p>
     </div>
 
     <!-- Encart conseil : visible si aucune inscription et pas MJ -->
@@ -246,7 +249,7 @@
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">&uarr;</button>
 
 <!-- Scripts : app.js (partage) puis code specifique a cette page -->
-<script src="edition.js?v=1"></script>
+<script src="edition.js?v=2"></script>
 <script src="app.supabase.js?v=6"></script>
 <script>
 // =============================================================================
@@ -295,6 +298,11 @@ window.onPageInit = async function() {
 async function envoyerRecap() {
     var user = APP.currentUser;
     if (!user) { toast('Connectez-vous d\'abord', 'error'); return; }
+    if (window.EDITION && window.EDITION.emailsActifs === false) {
+        // Envoi des e-mails non réactivé : pas d'appel inutile à la base
+        toast('Les e-mails ne sont pas encore prêts à être envoyés. Vos inscriptions sont bien enregistrées et visibles sur cette page.', 'info');
+        return;
+    }
     var btn = document.getElementById('recapBtn');
     btn.disabled = true;
     btn.textContent = 'Envoi en cours...';
@@ -353,6 +361,10 @@ function updateDashboardView(allData) {
     document.getElementById('sectionBenevoles').style.display = user ? 'block' : 'none';
     document.getElementById('sectionRepas').style.display = user ? 'block' : 'none';
     document.getElementById('recapBtnSection').style.display = user ? 'block' : 'none';
+    // Mention « e-mails pas encore activés » (EDITION.emailsActifs dans edition.js) à la place de la promesse d'envoi
+    var emailsOff = !!(window.EDITION && window.EDITION.emailsActifs === false);
+    document.getElementById('emailsInactifs').style.display = emailsOff ? 'block' : 'none';
+    document.getElementById('recapNote').style.display = emailsOff ? 'none' : '';
 
     // Section MJ — visible uniquement si role mj ou admin
     document.getElementById('sectionPropositionsMj').style.display =

@@ -107,10 +107,10 @@ test('edition.js : remplissage des textes de la page', () => {
   inconnu.textContent = 'inchangé';
   chargerEdition(lire('edition.js'), [pied, lieu, jours, inconnu]);
   assert.equal(pied.textContent, '8 & 9 mai 2027');
-  assert.equal(lieu.textContent, 'Foyer du Porteau, Poitiers');
+  assert.equal(lieu.textContent, 'Foyer du Porteau (salle Gérard Gaschet), Poitiers');
   const pied2 = fauxElement({ 'data-edition': 'venueDot' });
   chargerEdition(lire('edition.js'), [pied2]);
-  assert.equal(pied2.textContent, 'Foyer du Porteau · Poitiers');
+  assert.equal(pied2.textContent, 'Foyer du Porteau (salle Gérard Gaschet) · Poitiers');
   assert.equal(jours.textContent, 'Samedi 8 mai · Dimanche 9 mai');
   assert.equal(inconnu.textContent, 'inchangé', 'une clé inconnue ne touche à rien');
 });
@@ -192,8 +192,8 @@ test('Worker : le rappel annonce les dates de l\'édition courante et aucune dat
   const { buildEmail } = chargerWorker();
   const { html } = buildEmail('rappel', RAPPEL);
   assert.ok(html.includes('samedi 8 et dimanche 9 mai'));
-  assert.ok(html.includes('Foyer du Porteau, Poitiers'));
-  for (const ancien of ['2026', '16 mai', '17 mai', 'Gaschet']) {
+  assert.ok(html.includes('Foyer du Porteau (salle Gérard Gaschet), Poitiers'));
+  for (const ancien of ['2026', '16 mai', '17 mai']) {   // « Gérard Gaschet » est autorisé depuis le 28/11/2026 : « Foyer du Porteau (salle Gérard Gaschet) »
     assert.ok(!html.includes(ancien), 'le rappel contient encore « ' + ancien + ' »');
   }
 });
@@ -238,7 +238,7 @@ test('Worker : les liens agenda utilisent les dates de l\'édition', () => {
 test('code : aucune date 2026 en dur dans le site ni le Worker (hors archive et page de fin d édition)', () => {
   const fichiers = fs.readdirSync(racine).filter((f) =>
     (/\.(html|js)$/.test(f)) && !['index.2026.html', 'index.html'].includes(f));
-  const motifs = [/16 mai/i, /17 mai/i, /16 (&|&amp;) 17/i, /2026-05-1[67]/, /Gérard Gaschet/];
+  const motifs = [/16 mai/i, /17 mai/i, /16 (&|&amp;) 17/i, /2026-05-1[67]/, /Salle Gérard Gaschet/];   // ancien libellé 2026 isolé ; « (salle Gérard Gaschet) » après « Foyer du Porteau » est voulu
   const trouves = [];
   for (const f of fichiers) {
     lire(f).split(/\r?\n/).forEach((ligne, i) => {

@@ -141,7 +141,7 @@
 <footer class="footer"><div class="footer-inner"><a class="footer-guilde" href="https://www.laguilde-poitiers.com/" target="_blank" rel="noopener"><img class="guilde-logo" src="img/logo-guilde-192.webp" width="72" height="68" alt="La Guilde — Poitiers" loading="lazy"></a><div><div class="footer-brand">Sous l'Œil de Mélusine</div><div class="footer-sub">Organisé par La Guilde · <span data-edition="venueDot"></span></div></div><div class="footer-right" data-edition="range"></div></div></footer>
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">↑</button>
 
-<script src="edition.js?v=1"></script>
+<script src="edition.js?v=2"></script>
 <script src="app.supabase.js?v=6"></script>
 <script>
 (function() {
@@ -378,7 +378,7 @@ async function doInscrireBenevole(creneau, btn) {
             type_inscrit: 'principal',
         });
         if (error) throw error;
-        toast('Inscription bénévole confirmée !', 'success');
+        toast('Inscription bénévole confirmée !' + mentionEmails(), 'success');
         if (window.invalidateCache) window.invalidateCache();
         var freshData = await fetchAllData();
         loadCreneauxBenevoles(freshData);
@@ -410,7 +410,7 @@ async function doInscrireBenevoleAccompagnant(creneau, nomAccompagnant) {
             statut: 'inscrit',
         });
         if (error) throw error;
-        toast('Inscription bénévole confirmée pour ' + nomAccompagnant + ' !', 'success');
+        toast('Inscription bénévole confirmée pour ' + nomAccompagnant + ' !' + mentionEmails(), 'success');
         if (window.invalidateCache) window.invalidateCache();
         var freshData = await fetchAllData();
         loadCreneauxBenevoles(freshData);
