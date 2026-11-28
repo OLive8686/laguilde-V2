@@ -149,3 +149,13 @@ test('la page Infos ne promet une inscription (tables, repas) que quand elle est
   assert.match(i, /if \(lienProgramme && ouvert\('inscriptionsTables'\)\)/);
   assert.match(i, /repasDesc'\)\.textContent = 'Repas chaud le samedi soir\.'/);
 });
+
+test('le titre du menu met « Œil » en évidence sur toutes les pages à menu (miroir du titre de l\'accueil)', () => {
+  for (const f of fs.readdirSync(racine).filter((x) => x.endsWith('.html') && x !== 'index.2026.html')) {
+    const html = lire(f);
+    if (!html.includes('class="nav-brand"')) continue;
+    assert.ok(html.includes("<span>Sous l'<em>Œil</em> de Mélusine</span>"), f + ' : titre du menu sans mise en évidence de « Œil »');
+  }
+  const css = lire('styles.css');
+  assert.match(css, /\.nav-brand span em\{font-style:normal;color:var\(--text\)\}/, 'couleur du mot « Œil » via le jeton --text');
+});
