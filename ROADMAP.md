@@ -248,6 +248,13 @@ Avant l'ouverture des inscriptions, vérifier :
 - [ ] Un MJ propose une table : elle reste « en attente » tant que l'organisation ne l'a pas validée (admin.html)
 - [ ] Rôle des utilisateurs : le bouton « changer le rôle » du panneau Admin ne fonctionne plus depuis la migration 004 (changer un rôle = requête SQL pour l'instant) ; prévoir une fonction réservée aux admins
 
+**Interrupteurs d'ouverture (migration 008)**
+- [ ] Appliquer la migration `008` après la `007` ; les 4 interrupteurs se règlent ensuite dans le panneau Admin (bloc « Ouvertures »)
+- [ ] Test d'ouverture et de fermeture à deux comptes (fermé : refus pour un non-admin, accepté pour l'admin ; ouvert : l'utilisateur ne s'inscrit que pour lui)
+
+**À reprendre dans une passe de réflexion (demande du 28/11/2026)**
+- [ ] **Droits admin sur les inscriptions des autres utilisateurs** : pouvoir les modifier, les **changer de table**, les **ajouter « à la volée »** (la migration 008 garde l'exception admin sur les insertions, mais il n'y a pas encore d'écran). Plus généralement, un ensemble de règles de gestion de la version précédente manquait : refaire une passe complète pour les lister (voir aussi la section 2.8 « Outillage admin pour gestion in-event »)
+
 **E-mails**
 - [ ] **MailerSend** : le compte est en pause (plan gratuit dépassé ou vérification) ; réactiver **avant le 23/01/2027** (recette) ; DNS déjà vérifié (1 domaine)
 - [ ] À la réactivation : `emailsActifs: true` dans `edition.js` (puis `edition.js?v=N`), tester confirmation, récap et rappel

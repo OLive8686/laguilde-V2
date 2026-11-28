@@ -223,11 +223,13 @@ window.onPageInit = async function() {
     // fraîches arrivent, quelques instants plus tard. Un programme vide s'affiche donc sans attente.
     var copie = (typeof readPublicCache === 'function') ? readPublicCache() : null;
     var signatureCopie = null;
+    var ouverturesCopie = null;
     if (copie && copie.programme) {
         window._programmeConfig = copie.config || {};
         _allProgramme = copie.programme;
         signatureCopie = JSON.stringify(copie.programme);
         renderProgramme(copie.programme);
+        ouverturesCopie = JSON.stringify(ouverturesActuelles());   // état des interrupteurs au moment de cet affichage
     }
 
     // UN SEUL appel API charge tout (public + utilisateur si connecté)
@@ -256,6 +258,7 @@ window.onPageInit = async function() {
         // Pas de nouveau rendu si rien n'a changé depuis la copie déjà affichée (évite un clignotement)
         var identique = signatureCopie !== null
             && JSON.stringify(versCachePublic({ programme: allData.programme }).programme) === signatureCopie
+            && JSON.stringify(ouverturesActuelles()) === ouverturesCopie   // un interrupteur a changé : on réaffiche
             && !_allInscriptions.length;
         if (!identique) renderProgramme(allData.programme);
     } else if (signatureCopie === null) {

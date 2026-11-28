@@ -223,7 +223,12 @@ async function loadCreneauxBenevoles(allData) {
             });
         }
 
-        grid.innerHTML = creneaux.map(function(c) {
+        // Frein d'urgence : interrupteur « Bénévoles » fermé dans le panneau Admin (et refusé aussi par la base)
+        var ferme = !ouvert('benevoles');
+        var bandeauFerme = ferme
+            ? '<p style="text-align:center;color:var(--text-muted);font-size:16px;padding:0 0 16px">Les inscriptions des bénévoles sont momentanément fermées.</p>'
+            : '';
+        grid.innerHTML = bandeauFerme + creneaux.map(function(c) {
             var rest = parseInt(c.places_restantes) || 0;
             var max = parseInt(c.places) || 0;
             var ins = parseInt(c.inscrits) || 0;
@@ -246,6 +251,13 @@ async function loadCreneauxBenevoles(allData) {
                     + '<button class="btn btn-small btn-green" onclick="inscrireBenevole(\'' + esc(c.creneau) + '\')">Inscrire un accompagnant</button>';
             } else {
                 btn = '<button class="btn btn-small btn-green" onclick="inscrireBenevole(\'' + esc(c.creneau) + '\')">S\'inscrire</button>';
+            }
+
+            // Inscriptions fermées : plus aucun bouton d'inscription (ni pour un accompagnant)
+            if (ferme && !full) {
+                btn = engagement
+                    ? '<span class="badge badge-attente" style="font-size:11px" title="' + escHtml(engagement) + '">Vous : ' + escHtml(engagement) + '</span>'
+                    : '<span class="badge badge-attente" style="font-size:11px">Inscriptions fermées</span>';
             }
 
             // Liste des bénévoles inscrits sur ce créneau

@@ -52,14 +52,16 @@
     // et les e-mails de compte Supabase sont réactivés (puis incrémenter edition.js?v=N dans les pages).
     emailsActifs: false,
 
-    // Ce qui est OUVERT aux inscriptions. false = la page affiche « bientôt » à la place du bouton.
-    // Ouverts au 28/11/2026 : bénévoles et « Mes inscriptions » (rien à régler). Le reste est en texte
-    // simple jusqu'à son ouverture : passer l'interrupteur à true (puis incrémenter edition.js?v=N dans les pages).
+    // Ce qui est OUVERT aux inscriptions : VALEURS PAR DÉFAUT, utilisées tant que la base n'a pas les lignes
+    // de configuration correspondantes (migration 008). Une fois la 008 appliquée, c'est la table « config »
+    // qui décide (clés ouverture_*), et un admin bascule les interrupteurs depuis le panneau Admin, sans
+    // republier le site. false = la page affiche « bientôt » à la place du bouton.
+    //   benevoles          : inscriptions des bénévoles
     //   propositionsTables : un MJ peut proposer une table (bouton du Programme + page Espace MJ)
     //   inscriptionsTables : un joueur peut s'inscrire à une table du Programme
     //   repas              : inscription au repas du samedi soir (page Infos)
-    // ⚠ Avant d'ouvrir inscriptionsTables ou repas : migration 007 appliquée (docs/RLS_AUDIT.md).
     ouvertures: {
+      benevoles: true,
       propositionsTables: false,
       inscriptionsTables: false,
       repas: false

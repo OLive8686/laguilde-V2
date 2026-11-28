@@ -361,12 +361,85 @@ function renderAdminPanel(data) {
             </tbody>
         </table></div>
 
+        <div id="adminOuvertures"></div>
         <div id="adminPropositions"></div>
         <div id="adminRoles"></div>`;
 
+    loadOuverturesAdmin();
     loadPropositionsAdmin();
     loadRolesAdmin();
 }
+
+// ── Ouvertures : interrupteurs d'inscription ─────────────────────────────────────────
+// Chaque interrupteur est une ligne « ouverture_* » de la table config (migration 008) : oui = ouvert, non = fermé.
+// Écriture réservée aux admins par la base (règle config_admin_all) ; la base refuse aussi les insertions
+// des non-admins quand l'interrupteur correspondant est fermé.
+var LIBELLES_OUVERTURE = [
+    { nom: 'benevoles',          libelle: 'Inscriptions des bénévoles' },
+    { nom: 'propositionsTables', libelle: 'Propositions de tables par les MJ' },
+    { nom: 'inscriptionsTables', libelle: 'Inscriptions des joueurs aux tables' },
+    { nom: 'repas',              libelle: 'Inscription au repas du samedi soir' }
+];
+
+/**
+ * Affiche le bloc « Ouvertures » avec l'état réel lu dans la base (pas une valeur en mémoire).
+ */
+async function loadOuverturesAdmin() {
+    var container = document.getElementById('adminOuvertures');
+    if (!container) return;
+    try {
+        var cles = LIBELLES_OUVERTURE.map(function(o) { return CLES_OUVERTURE[o.nom]; });
+        var { data, error } = await APP.supabase.from('config').select('cle, valeur').in('cle', cles);
+        if (error) throw error;
+        var etat = {};
+        (data || []).forEach(function(r) { etat[r.cle] = String(r.valeur || '').trim().toLowerCase() === 'oui'; });
+        var absentes = cles.filter(function(c) { return !(c in etat); });
+
+        container.innerHTML =
+            '<h3 class="admin-subtitle" style="margin-top:32px">Ouvertures</h3>' +
+            '<p class="mi-sub" style="margin-bottom:16px">Ouvrir ou fermer les inscriptions. Le changement s\'applique au prochain chargement des pages, et la base refuse aussi les inscriptions quand c\'est fermé.</p>' +
+            (absentes.length
+                ? '<p class="mi-sub" style="color:var(--danger);margin-bottom:16px">Interrupteurs absents de la base : appliquer la migration 008 avant de les utiliser.</p>'
+                : '') +
+            LIBELLES_OUVERTURE.map(function(o) {
+                var cle = CLES_OUVERTURE[o.nom];
+                var ouvertMaintenant = !!etat[cle];
+                var manque = !(cle in etat);
+                return '<div class="mes-inscriptions accompagnant-card">' +
+                    '<div class="mi-info"><h4>' + escHtml(o.libelle) + '</h4>' +
+                    '<p><span class="badge badge-' + (ouvertMaintenant ? 'dispo' : 'attente') + '">' + (manque ? 'Non configuré' : ouvertMaintenant ? 'Ouvert' : 'Fermé') + '</span></p></div>' +
+                    '<div>' + (manque ? '' :
+                        '<button class="btn btn-small ' + (ouvertMaintenant ? 'btn-red' : 'btn-green') + '" onclick="changerOuverture(\'' + o.nom + '\', ' + (ouvertMaintenant ? 'false' : 'true') + ')">' +
+                        (ouvertMaintenant ? 'Fermer' : 'Ouvrir') + '</button>') + '</div>' +
+                    '</div>';
+            }).join('');
+    } catch(e) {
+        container.innerHTML = '<h3 class="admin-subtitle" style="margin-top:32px">Ouvertures</h3><p class="mi-sub">Lecture impossible pour le moment.</p>';
+    }
+}
+
+/**
+ * Ouvre ou ferme une inscription après confirmation, puis réaffiche le bloc.
+ * @param {string} nom - 'benevoles', 'propositionsTables', 'inscriptionsTables' ou 'repas'
+ * @param {boolean} ouvrir - true pour ouvrir, false pour fermer
+ */
+window.changerOuverture = async function(nom, ouvrir) {
+    var ligne = LIBELLES_OUVERTURE.filter(function(o) { return o.nom === nom; })[0];
+    if (!ligne) return;
+    var question = (ouvrir ? 'Ouvrir' : 'Fermer') + ' « ' + ligne.libelle + ' » au public ?';
+    if (!confirm(question)) return;
+    try {
+        var { data, error } = await APP.supabase.from('config')
+            .update({ valeur: ouvrir ? 'oui' : 'non' })
+            .eq('cle', CLES_OUVERTURE[nom]);
+        if (error) throw error;
+        // Aucune ligne modifiée = interrupteur absent de la base (migration 008 non appliquée)
+        if (!data || data.length === 0) throw new Error('Interrupteur absent de la base : appliquer la migration 008.');
+        if (window.invalidateCache) invalidateCache();
+        toast(ligne.libelle + ' : ' + (ouvrir ? 'ouvert' : 'fermé'), 'success');
+        loadOuverturesAdmin();
+    } catch(e) { toast(e.message || 'Modification impossible', 'error'); }
+};
 
 // ── Propositions MJ ─────────────────────────────────────────────────────────
 

@@ -198,6 +198,7 @@ window.onPageInit = async function() {
 
     // Peupler le select des créneaux dynamiquement depuis les données du programme
     var allData = await fetchAllPublic();
+    updateMJView();   // les interrupteurs d'ouverture viennent d'être lus dans la configuration
     if (allData) {
         var creneauxSet = {};
         var creneaux = [];

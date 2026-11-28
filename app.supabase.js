@@ -641,6 +641,7 @@ async function _fetchAllDataImpl() {
         (results[0].data || []).forEach(function(row) {
             if (row.cle) config[row.cle.trim()] = (row.valeur || '').trim();
         });
+        appliquerOuvertures(config);   // interrupteurs d'ouverture (clés ouverture_*)
 
         // Compteur repas
         var repasAll = results[7].data || [];
@@ -796,6 +797,7 @@ function readPublicCache() {
     try {
         var brut = JSON.parse(localStorage.getItem(CLE_CACHE_PUBLIC) || 'null');
         if (!brut || !brut.d || Date.now() - brut.t > DUREE_MAX_CACHE_PUBLIC) return null;
+        appliquerOuvertures(brut.d.config);   // la copie garde aussi l'état des interrupteurs
         return brut.d;
     } catch(e) { return null; }
 }
@@ -1811,14 +1813,49 @@ function mentionEmails() {
         : '';
 }
 
+// ── Interrupteurs d'ouverture des inscriptions ──────────────────────────────────────────────────
+// Source : lignes « ouverture_* » de la table config (migration 008), modifiables par un admin depuis le
+// panneau Admin. Lues avec les données de la page (_fetchAllDataImpl) ou avec la copie publique du cache.
+// Valeur « oui » = ouvert ; autre valeur = fermé. Si la base n'a pas la ligne (008 pas encore appliquée),
+// les valeurs par défaut de edition.js s'appliquent.
+var CLES_OUVERTURE = {
+    benevoles: 'ouverture_benevoles',
+    propositionsTables: 'ouverture_propositions_tables',
+    inscriptionsTables: 'ouverture_inscriptions_tables',
+    repas: 'ouverture_repas'
+};
+var _ouverturesBase = null;   // { nom: true/false } lu dans config
+
+/** Mémorise les interrupteurs présents dans l'objet de configuration (clé → valeur). */
+function appliquerOuvertures(config) {
+    if (!config) return;
+    var etat = {};
+    Object.keys(CLES_OUVERTURE).forEach(function(nom) {
+        var cle = CLES_OUVERTURE[nom];
+        if (Object.prototype.hasOwnProperty.call(config, cle)) {
+            etat[nom] = String(config[cle]).trim().toLowerCase() === 'oui';
+        }
+    });
+    _ouverturesBase = etat;
+}
+
 /**
- * Dit si une ouverture d'inscription est active (EDITION.ouvertures dans edition.js).
- * Prudent : si edition.js est absent ou si le nom est inconnu, c'est FERMÉ.
- * @param {string} nom - 'propositionsTables', 'inscriptionsTables' ou 'repas'
- * @returns {boolean}
+ * Dit si une ouverture d'inscription est active.
+ * @param {string} nom - 'benevoles', 'propositionsTables', 'inscriptionsTables' ou 'repas'
+ * @returns {boolean} Prudent : nom inconnu ou edition.js absent = fermé (sauf bénévoles, ouvert par défaut)
  */
 function ouvert(nom) {
-    return !!(window.EDITION && window.EDITION.ouvertures && window.EDITION.ouvertures[nom] === true);
+    if (_ouverturesBase && Object.prototype.hasOwnProperty.call(_ouverturesBase, nom)) return _ouverturesBase[nom];
+    var defauts = (window.EDITION && window.EDITION.ouvertures) || {};
+    if (nom === 'benevoles') return defauts.benevoles !== false;
+    return defauts[nom] === true;
+}
+
+/** État des 4 interrupteurs (sert à savoir si un nouvel affichage est nécessaire). */
+function ouverturesActuelles() {
+    var etat = {};
+    Object.keys(CLES_OUVERTURE).forEach(function(nom) { etat[nom] = ouvert(nom); });
+    return etat;
 }
 
 // Pages dont l'accès dépend du rôle : elles doivent connaître le rôle RÉEL avant de s'initialiser.
@@ -2041,6 +2078,8 @@ window.fetchAllPublic = fetchAllPublic;
 window.readPublicCache = readPublicCache;
 window.mentionEmails = mentionEmails;
 window.ouvert = ouvert;
+window.ouverturesActuelles = ouverturesActuelles;
+window.CLES_OUVERTURE = CLES_OUVERTURE;
 window.versCachePublic = versCachePublic;
 window.fetchAllData = fetchAllData;
 window.fetchRole = fetchRole;

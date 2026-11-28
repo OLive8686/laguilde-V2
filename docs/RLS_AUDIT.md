@@ -28,6 +28,12 @@ Les conditions ont été lues tronquées (160 caractères) : le texte complet de
 - Une vue simple est modifiable : on lui retire tous les droits puis on ne donne que `SELECT`.
 - Les nouvelles règles sont créées avant la suppression des anciennes.
 
+## Migration 008 : interrupteurs d'ouverture et fermeture réelle
+
+Quatre lignes de la table `config` (`ouverture_benevoles`, `ouverture_propositions_tables`, `ouverture_inscriptions_tables`, `ouverture_repas`) décident de ce qui est ouvert. Les règles d'insertion de `benevoles`, `inscriptions`, `repas` et `programme` exigent « interrupteur à oui, ET e-mail du jeton » ou admin (l'exception admin permet d'ajouter des inscriptions pour d'autres personnes). L'écriture dans `config` reste réservée aux admins (règle `config_admin_all`, relevée le 28/11/2026). **À appliquer après la 007.** Limite connue : seules les insertions sont fermées ; une ligne déjà annulée pourrait être réactivée par son propriétaire (règles `*_update_own`).
+
+Test d'ouverture/fermeture (deux comptes) : interrupteur fermé → un non-admin ne peut pas s'inscrire, l'admin le peut ; interrupteur ouvert → un non-admin peut s'inscrire pour lui seulement, pas pour un autre.
+
 ## AVANT d'appliquer 006 ou 007 : les déclencheurs doivent être SECURITY DEFINER
 
 Ces migrations réduisent ce qu'un utilisateur peut LIRE dans `benevoles`, `inscriptions`, `repas` et `programme`. Un déclencheur ou une fonction qui lit ces tables « avec les droits de l'appelant » (non SECURITY DEFINER) ne verrait plus que les lignes de l'utilisateur : promotion de la liste d'attente, contrôle de doublon ou de capacité, présences, e-mails pourraient alors échouer **sans message**. Les fichiers du dépôt déclarent ces fonctions SECURITY DEFINER, mais la base réelle n'a pas été relue. Lancer (lecture seule) :

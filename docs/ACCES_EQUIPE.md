@@ -6,16 +6,16 @@ Un « rideau » (`acces.js`) qui cachait les pages du site derrière un code sai
 
 ## Pourquoi il est retiré
 
-Le site est public. L'ouverture aux inscriptions se règle maintenant **bouton par bouton**, dans `edition.js` (objet `EDITION.ouvertures`) : un interrupteur à `false` remplace le bouton par un texte « bientôt ». État au 28/11/2026 :
+Le site est public. L'ouverture aux inscriptions se règle **bouton par bouton, depuis le panneau Admin** (bloc « Ouvertures », migration 008) : un interrupteur fermé remplace le bouton par un texte « bientôt » et la base refuse l'insertion (sauf pour un admin). État au 28/11/2026 (valeurs par défaut de la migration) :
 
 | Interrupteur | Valeur | Effet |
 |---|---|---|
-| (bénévoles) | ouvert | Page Bénévoles et Mes inscriptions utilisables |
-| `propositionsTables` | `false` | « La proposition de table viendra bientôt. » (Programme et Espace MJ) |
-| `inscriptionsTables` | `false` | « Inscriptions bientôt » sur chaque table du Programme |
-| `repas` | `false` | « L'inscription au repas viendra bientôt. » (Infos) |
+| `ouverture_benevoles` | `oui` | Page Bénévoles et Mes inscriptions utilisables |
+| `ouverture_propositions_tables` | `non` | « La proposition de table viendra bientôt. » (Programme et Espace MJ) |
+| `ouverture_inscriptions_tables` | `non` | « Inscriptions bientôt » sur chaque table du Programme |
+| `ouverture_repas` | `non` | « L'inscription au repas viendra bientôt. » (Infos) |
 
-**Avant de passer un interrupteur à `true` : la migration 007 doit être appliquée** (lecture publique des e-mails et insertions trop larges sur `inscriptions`, `repas` et `programme`), puis incrémenter `edition.js?v=N` dans les pages.
+**Ordre d'application : migration 007, puis 008, puis publication du site.** La 007 doit être appliquée avant d'ouvrir inscriptions, repas ou propositions. Les valeurs de `edition.js` (`EDITION.ouvertures`) ne servent que de repli tant que la table `config` n'a pas les lignes `ouverture_*`.
 
 ## Ce qui reste hors des moteurs de recherche
 

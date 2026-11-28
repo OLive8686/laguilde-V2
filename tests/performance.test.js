@@ -111,7 +111,7 @@ test('les interrupteurs d\'ouverture sont tous fermés sauf décision contraire 
 
 test('chaque interrupteur est branché : un bouton fermé est remplacé par un texte « bientôt »', () => {
   assert.match(js, /function ouvert\(nom\)/);
-  assert.match(js, /EDITION\.ouvertures\[nom\] === true/);   // prudent : inconnu = fermé
+  assert.match(js, /return defauts\[nom\] === true;/);   // prudent : inconnu = fermé (comportement détaillé dans migration-008.test.js)
   assert.match(lire('programme.html'), /ouvert\('propositionsTables'\)/);
   assert.match(lire('programme.html'), /La proposition de table viendra bientôt\./);
   assert.match(lire('programme.html'), /ouvert\('inscriptionsTables'\)/);
