@@ -3,8 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="acces.js?v=2"></script><!-- rideau équipe : à retirer au lancement public (docs/ACCES_EQUIPE.md) -->
-    <meta name="robots" content="noindex"><!-- idem -->
     <title>Espace MJ — Sous l'Œil de Mélusine</title>
     <meta name="description" content="Proposez une table de JDR pour la convention Sous l'Œil de Mélusine.">
     <link rel="preload" href="fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -101,6 +99,14 @@
 <!-- CONTENU PRINCIPAL -->
 <div style="padding-top:90px">
 
+    <!-- Propositions pas encore ouvertes (EDITION.ouvertures.propositionsTables dans edition.js) -->
+    <section class="section section-dark" id="mjBientot" style="display:none">
+        <div class="section-inner" style="text-align:center">
+            <div class="section-header"><p class="section-label">Espace MJ</p><h2 class="section-title">Proposer une table</h2><div class="section-sep"></div></div>
+            <p style="color:var(--text-light);font-size:17px">La proposition de table viendra bientôt.</p>
+        </div>
+    </section>
+
     <!-- Message si non connecté (caché par défaut pour éviter le flash) -->
     <section class="section section-dark" id="mjLoginPrompt" style="display:none">
         <div class="section-inner" style="text-align:center">
@@ -169,7 +175,7 @@
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">↑</button>
 
 <!-- Scripts partagés puis spécifiques -->
-<script src="edition.js?v=2"></script>
+<script src="edition.js?v=3"></script>
 <script src="app.supabase.js?v=7"></script>
 <script>
 (function() {
@@ -248,6 +254,15 @@ window.onPageInit = async function() {
 function updateMJView() {
     var user = APP.currentUser;
     var role = APP.currentRole;
+
+    // Propositions pas encore ouvertes : seul le message « bientôt » est affiché (ni connexion, ni formulaire)
+    var ferme = !ouvert('propositionsTables');
+    document.getElementById('mjBientot').style.display = ferme ? 'block' : 'none';
+    if (ferme) {
+        document.getElementById('mjLoginPrompt').style.display = 'none';
+        document.getElementById('mjContent').style.display = 'none';
+        return;
+    }
 
     document.getElementById('mjLoginPrompt').style.display = !user ? 'block' : 'none';
     document.getElementById('mjContent').style.display = user ? 'block' : 'none';

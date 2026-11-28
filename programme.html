@@ -3,8 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="acces.js?v=2"></script><!-- rideau équipe : à retirer au lancement public (docs/ACCES_EQUIPE.md) -->
-    <meta name="robots" content="noindex"><!-- idem -->
     <title>Programme — Sous l'Œil de Mélusine</title>
     <meta name="description" content="Programme des tables de jeu de rôle — Convention Sous l'Œil de Mélusine, Poitiers.">
     <link rel="preload" href="fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -152,7 +150,7 @@
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">↑</button>
 
 <!-- Scripts : app.js (partagé) puis code spécifique à la page programme -->
-<script src="edition.js?v=2"></script>
+<script src="edition.js?v=3"></script>
 <script src="app.supabase.js?v=7"></script>
 <script>
 // =============================================================================
@@ -198,6 +196,12 @@ window.onUserLogout = function() {
  */
 function updateMJButton() {
     var btn = document.getElementById('mjProposerBtn');
+    if (!ouvert('propositionsTables')) {
+        // Propositions pas encore ouvertes : le bouton est remplacé par un texte simple (visible de tous)
+        btn.innerHTML = '<p style="color:var(--text-muted);font-size:16px;margin:0">La proposition de table viendra bientôt.</p>';
+        btn.style.display = 'block';
+        return;
+    }
     // Tout utilisateur connecté peut proposer une table
     btn.style.display = APP.currentUser ? 'block' : 'none';
 }
@@ -697,6 +701,11 @@ function renderProgramme(items) {
                 } else {
                     btn = '<button class="btn btn-small btn-green" onclick="handleInscrire(\'' + esc(item.creneau) + '\',\'' + esc(item.jeu) + '\')">S\'inscrire</button>';
                 }
+            }
+
+            // Inscriptions aux tables pas encore ouvertes : texte simple à la place des boutons
+            if (!ouvert('inscriptionsTables')) {
+                btn = '<span class="badge badge-attente" style="font-size:11px">Inscriptions bientôt</span>';
             }
 
             // Liste des inscrits à cette table (pseudos publics)

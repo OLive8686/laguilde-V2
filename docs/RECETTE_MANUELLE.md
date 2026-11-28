@@ -13,8 +13,8 @@ factices, mais seul ce test passe par le site réel et par la vraie boîte mail.
 ## Avant de commencer
 
 - Vous êtes **admin** et pouvez vous connecter à `https://sousloeildemelusine.fr/`.
-  L'accueil affiche le message de fin d'édition ; les pages `programme.html` et
-  `mes-inscriptions.html` restent accessibles par leur adresse directe.
+  L'accueil annonce l'ouverture des inscriptions bénévoles ; les autres pages sont
+  publiques (depuis le 28/11/2026), avec « bientôt » à la place des inscriptions aux tables et au repas.
 - Vous recevrez de **vrais e-mails** à votre adresse (dates 2026 : c'est normal).
 - La sauvegarde est faite (`docs/SAUVEGARDE_AVANT_CORRECTIFS.md`).
 - Relevez les **compteurs « avant »** : exécutez la requête de compteurs de

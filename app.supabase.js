@@ -1811,6 +1811,16 @@ function mentionEmails() {
         : '';
 }
 
+/**
+ * Dit si une ouverture d'inscription est active (EDITION.ouvertures dans edition.js).
+ * Prudent : si edition.js est absent ou si le nom est inconnu, c'est FERMÉ.
+ * @param {string} nom - 'propositionsTables', 'inscriptionsTables' ou 'repas'
+ * @returns {boolean}
+ */
+function ouvert(nom) {
+    return !!(window.EDITION && window.EDITION.ouvertures && window.EDITION.ouvertures[nom] === true);
+}
+
 // Pages dont l'accès dépend du rôle : elles doivent connaître le rôle RÉEL avant de s'initialiser.
 var PAGES_SELON_ROLE = ['admin.html', 'espace-mj.html', 'mes-inscriptions.html'];
 
@@ -1971,7 +1981,7 @@ async function initApp() {
 function prefetchAllPages() {
     // Attendre 1 seconde après le rendu pour ne pas concurrencer le contenu visible
     setTimeout(function() {
-        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=4', 'edition.js?v=2', 'app.supabase.js?v=7'];
+        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=4', 'edition.js?v=3', 'app.supabase.js?v=7'];
         var current = location.pathname.split('/').pop() || 'index.html';
         pages.forEach(function(page) {
             if (page === current) return;
@@ -2030,6 +2040,7 @@ window.fetchConfig = fetchConfig;
 window.fetchAllPublic = fetchAllPublic;
 window.readPublicCache = readPublicCache;
 window.mentionEmails = mentionEmails;
+window.ouvert = ouvert;
 window.versCachePublic = versCachePublic;
 window.fetchAllData = fetchAllData;
 window.fetchRole = fetchRole;

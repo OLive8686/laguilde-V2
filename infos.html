@@ -3,8 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="acces.js?v=2"></script><!-- rideau équipe : à retirer au lancement public (docs/ACCES_EQUIPE.md) -->
-    <meta name="robots" content="noindex"><!-- idem -->
     <title>Infos pratiques — Sous l'Œil de Mélusine</title>
     <meta name="description" content="Informations pratiques, restauration et animations — Convention Sous l'Œil de Mélusine, Poitiers.">
     <link rel="preload" href="fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -205,7 +203,7 @@
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">↑</button>
 
 <!-- Scripts : app.js (partagé) puis code spécifique à la page Infos -->
-<script src="edition.js?v=2"></script>
+<script src="edition.js?v=3"></script>
 <script src="app.supabase.js?v=7"></script>
 <script>
 // =============================================================================
@@ -384,6 +382,13 @@ function renderAnimations(items) {
 function renderRepas(allData) {
     var section = document.getElementById('repasSection');
     section.style.display = 'block';
+
+    // Inscription au repas pas encore ouverte : texte simple à la place du compteur et du bouton
+    if (!ouvert('repas')) {
+        document.getElementById('repasCount').parentNode.style.display = 'none';
+        document.getElementById('repasBtn').innerHTML = '<p style="font-size:15px;color:var(--text-muted);margin:0">L\'inscription au repas viendra bientôt.</p>';
+        return;
+    }
 
     // Compteur
     var count = allData ? (allData.repas_count || 0) : 0;

@@ -52,6 +52,19 @@
     // et les e-mails de compte Supabase sont réactivés (puis incrémenter edition.js?v=N dans les pages).
     emailsActifs: false,
 
+    // Ce qui est OUVERT aux inscriptions. false = la page affiche « bientôt » à la place du bouton.
+    // Ouverts au 28/11/2026 : bénévoles et « Mes inscriptions » (rien à régler). Le reste est en texte
+    // simple jusqu'à son ouverture : passer l'interrupteur à true (puis incrémenter edition.js?v=N dans les pages).
+    //   propositionsTables : un MJ peut proposer une table (bouton du Programme + page Espace MJ)
+    //   inscriptionsTables : un joueur peut s'inscrire à une table du Programme
+    //   repas              : inscription au repas du samedi soir (page Infos)
+    // ⚠ Avant d'ouvrir inscriptionsTables ou repas : migration 007 appliquée (docs/RLS_AUDIT.md).
+    ouvertures: {
+      propositionsTables: false,
+      inscriptionsTables: false,
+      repas: false
+    },
+
     // Préfixe des clés localStorage de l'outil du jour J (melusine-convention-2026.html).
     // Le changer à chaque édition évite de relire les pointages de l'année précédente.
     storagePrefix: 'm27'

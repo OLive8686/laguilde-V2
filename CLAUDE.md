@@ -15,7 +15,7 @@ Site d'inscription pour une convention de jeu de rôle à Poitiers, organisée p
 ## Fichiers
 
 ### Pages HTML
-- `index.html` : Accueil (depuis le 18/05/2026 : message de fin d'édition ; les autres pages restent accessibles par leur adresse directe, la navigation est masquée)
+- `index.html` : Accueil de la phase « bénévoles ouverts » (depuis le 28/11/2026 : « Rendez-vous à Poitiers ! », bouton d'inscription bénévole, sans menu)
 - `index.2026.html` : Archive de l'ancien accueil de l'édition 2026 (à restaurer ou adapter pour 2027)
 - `programme.html` : Programme des tables et inscription
 - `mes-inscriptions.html` : Récap personnel (présence, tables, accompagnants, bénévolat, repas, propositions MJ)
@@ -34,7 +34,7 @@ Site d'inscription pour une convention de jeu de rôle à Poitiers, organisée p
 - `fonts.css` et `fonts/` : Polices **auto-hébergées** (Cinzel, Cinzel Decorative, Lora ; woff2 latin, 116 Ko ; licence SIL OFL 1.1, voir `fonts/README.md`)
 - **Logo de La Guilde** : `Logo_guilde_final.webp` est la source (fond transparent, 1300 px). Le site charge `img/logo-guilde-192.webp` / `-256.webp` en thème clair et `img/logo-guilde-sombre-192.webp` / `-256.webp` (bordeaux éclairci) en thème sombre, par `<picture>`, sans plaque. Icônes d'onglet et d'écran d'accueil : `icons/` (PNG sur plaque crème). Outils sans dépendance : `tools/optimiser-affiche.js` (réduction), `tools/logo-mode-sombre.js` (version sombre), `tools/faire-icones.js` (icônes). `logo.png` est l'ancien logo : il ne sert plus qu'à l'archive `index.2026.html`
 - **Maquettes design v2 (branche `feature/design-v2`, non publiées)** : `v2.css` (couche visuelle chargée après `styles.css`), `accueil-2027.html` (nouvel accueil, textes provisoires, `noindex`), `img/affiche-2027.webp` (affiche allégée), `tools/optimiser-affiche.js` (fabrique la version web de l'affiche). Détail, points provisoires et marche à suivre : `docs/DESIGN_V2.md` et `docs/AFFICHE.md`
-- `acces.js` : **Rideau d'accès équipe**. Cache les pages derrière un code saisi sur `index.html`, sauf `PAGES_OUVERTES` (accueil, bénévoles, mes inscriptions : phase « bénévoles ouverts », voir `docs/ACCES_EQUIPE.md`) ; le code n'est pas dans le dépôt (empreinte SHA-256 seulement). **Ce n'est pas une protection** : lisible par tous, contournable, ne protège pas l'API Supabase. Fonctionnement, changement de code et retrait au lancement : `docs/ACCES_EQUIPE.md`
+- **Ouvertures** : le site est public depuis le 28/11/2026 (le rideau d'accès équipe `acces.js` a été retiré ; historique : `docs/ACCES_EQUIPE.md`). Ce qui est ouvert aux inscriptions se règle dans `edition.js`, objet `EDITION.ouvertures` (`propositionsTables`, `inscriptionsTables`, `repas`) ; un interrupteur à `false` remplace le bouton par un texte « bientôt ». Les bénévoles et « Mes inscriptions » sont ouverts. **Avant d'ouvrir `inscriptionsTables`, `repas` ou `propositionsTables` : migration 007 appliquée** (`docs/RLS_AUDIT.md`)
 - `worker-email.js` : Code du Cloudflare Worker d'e-mails `melusine-email` (à copier dans le dashboard Cloudflare après modification)
 - `worker.js` : Code du second Worker Cloudflare, de **maintien en éveil** : un cron ping la base Supabase toutes les 4 minutes pour éviter la mise en pause du plan gratuit. Sans lien avec les e-mails
 - `CNAME` : Domaine personnalisé GitHub Pages (`sousloeildemelusine.fr`)

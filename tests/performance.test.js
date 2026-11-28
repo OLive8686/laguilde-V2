@@ -66,15 +66,6 @@ test('toutes les pages chargent la même version de styles.css que le précharge
   }
 });
 
-test('toutes les pages chargent la même version de acces.js (sinon un ancien rideau reste en cache)', () => {
-  const versions = new Set();
-  for (const f of fs.readdirSync(racine).filter((x) => x.endsWith('.html') && x !== 'index.2026.html')) {
-    const m = /acces\.js\?v=(\d+)/.exec(lire(f));
-    if (m) versions.add(m[1]);
-  }
-  assert.equal(versions.size, 1, 'versions de acces.js différentes : ' + [...versions].join(', '));
-});
-
 test('la page Bénévoles n\'affiche pas de places inventées quand la liste des bénévoles est illisible', () => {
   assert.match(lire('app.supabase.js'), /benevoles_erreur: !!\(results\[4\] && results\[4\]\.error\)/);
   assert.match(lire('benevoles.html'), /if \(!allData \|\| allData\.benevoles_erreur\)/);
@@ -95,4 +86,36 @@ test('mention « e-mails pas encore activés » : drapeau dans edition.js, messa
   const mes = lire('mes-inscriptions.html');
   assert.match(mes, /id="emailsInactifs"/);
   assert.match(mes, /window\.EDITION\.emailsActifs === false\) \{\s*\/\/ Envoi des e-mails non réactivé/);
+});
+
+// ── Retrait du rideau et interrupteurs d'ouverture ──
+
+test('le rideau d\'accès est retiré : plus de acces.js, plus de référence dans les pages', () => {
+  assert.ok(!fs.existsSync(path.join(racine, 'acces.js')), 'acces.js doit être supprimé');
+  for (const f of fs.readdirSync(racine).filter((x) => x.endsWith('.html'))) {
+    assert.doesNotMatch(lire(f), /acces\.js|MelusineAcces|formAcces/, f + ' référence encore le rideau');
+  }
+});
+
+test('seules les pages d\'administration, personnelles ou provisoires restent hors des moteurs de recherche', () => {
+  const noindex = fs.readdirSync(racine).filter((x) => x.endsWith('.html') && /name="robots" content="noindex"/.test(lire(x))).sort();
+  assert.deepEqual(noindex, ['accueil-2027.html', 'admin.html', 'mes-inscriptions.html']);
+});
+
+test('les interrupteurs d\'ouverture sont tous fermés sauf décision contraire (propositions, tables, repas)', () => {
+  const edition = lire('edition.js');
+  for (const nom of ['propositionsTables', 'inscriptionsTables', 'repas']) {
+    assert.match(edition, new RegExp(nom + ': false'), nom + ' doit valoir false jusqu\'à son ouverture');
+  }
+});
+
+test('chaque interrupteur est branché : un bouton fermé est remplacé par un texte « bientôt »', () => {
+  assert.match(js, /function ouvert\(nom\)/);
+  assert.match(js, /EDITION\.ouvertures\[nom\] === true/);   // prudent : inconnu = fermé
+  assert.match(lire('programme.html'), /ouvert\('propositionsTables'\)/);
+  assert.match(lire('programme.html'), /La proposition de table viendra bientôt\./);
+  assert.match(lire('programme.html'), /ouvert\('inscriptionsTables'\)/);
+  assert.match(lire('espace-mj.html'), /ouvert\('propositionsTables'\)/);
+  assert.match(lire('espace-mj.html'), /La proposition de table viendra bientôt\./);
+  assert.match(lire('infos.html'), /ouvert\('repas'\)/);
 });
