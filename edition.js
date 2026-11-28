@@ -50,7 +50,7 @@
     // le site affiche une mention sur « Mes inscriptions » et un message après chaque inscription :
     // l'inscription est bien enregistrée, mais aucun e-mail ne part. À passer à true quand MailerSend
     // et les e-mails de compte Supabase sont réactivés (puis incrémenter edition.js?v=N dans les pages).
-    emailsActifs: false,
+    emailsActifs: true,
 
     // Ce qui est OUVERT aux inscriptions : VALEURS PAR DÉFAUT, utilisées tant que la base n'a pas les lignes
     // de configuration correspondantes (migration 008). Une fois la 008 appliquée, c'est la table « config »

@@ -80,7 +80,7 @@ test('toutes les pages chargent la même version de edition.js que le précharge
 });
 
 test('mention « e-mails pas encore activés » : drapeau dans edition.js, message après inscription et sur Mes inscriptions', () => {
-  assert.match(lire('edition.js'), /emailsActifs: false,/);
+  assert.match(lire('edition.js'), /emailsActifs: true,/);
   assert.match(js, /function mentionEmails\(\)/);
   assert.equal((lire('benevoles.html').match(/mentionEmails\(\)/g) || []).length, 2, 'les deux messages de confirmation bénévole');
   const mes = lire('mes-inscriptions.html');
