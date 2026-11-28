@@ -51,18 +51,31 @@ const ALLOWED_ORIGINS = [
   'http://127.0.0.1:8080',
 ];
 
-// ── Couleurs par défaut du thème Mélusine (dark) ──
-// Ces valeurs sont utilisées si aucune config custom n'est passée.
+// ── Couleurs des e-mails — charte 2027 (thème CLAIR de theme.css) ──
+// Un e-mail ne peut pas lire les variables CSS du site : chaque valeur est donc recopiée en dur depuis
+// theme.css (mode clair) ; en cas de changement de charte, les mettre à jour ici. Les couleurs de TEXTE
+// (accent, success, error, muted…) sont celles qui tiennent un contraste WCAG AA sur la carte crème.
+// Les clés bg, cardBg, accent, text, muted, light, success, error gardent leur nom : les modèles les utilisent.
 const DEFAULT_COLORS = {
-  bg:       '#F5EFE5',   // Fond principal (beige clair)
-  cardBg:   '#FFFFFF',   // Fond des cartes (blanc)
-  accent:   '#D4A030',   // Or / accent (titres, liens)
-  text:     '#1A2A3A',   // Texte principal (bleu foncé)
-  muted:    '#6A8899',   // Texte secondaire (gris-bleu)
-  light:    '#4A6070',   // Texte tertiaire (gris foncé)
-  success:  '#4A8B5E',   // Vert succès
-  error:    '#B8293A',   // Rouge erreur
+  bg:       '#e7d3c3',   // Fond de page, autour de la carte (theme.css --surface-2 clair)
+  cardBg:   '#fbf3ec',   // Fond de la carte (--bg clair, crème)
+  box:      '#f3e3d6',   // Encadré des champs, un cran plus foncé que la carte (--surface clair)
+  border:   '#c9b3a5',   // Filets (--border clair)
+  band:     '#1d2b32',   // Bandeau d'en-tête sombre, derrière le logo (--surface sombre)
+  bandText: '#f3e3d6',   // Titre dans le bandeau (--text sombre)
+  bandSub:  '#daac88',   // Sous-titre dans le bandeau (--text-2 sombre)
+  fill:     '#e47557',   // Liseré orange sous le bandeau (--accent sombre) : décoratif, jamais du texte
+  accent:   '#7e3f37',   // Accent en TEXTE et liens (--accent-text clair)
+  text:     '#1d2b32',   // Texte principal (--text clair)
+  muted:    '#36545f',   // Texte secondaire (--text-2 clair)
+  light:    '#36545f',   // Texte tertiaire : même valeur, le gris-bleu clair d'avant manquait de contraste
+  success:  '#2c5844',   // Vert (--success clair)
+  error:    '#85352c',   // Rouge brique (--danger clair)
 };
+
+// Logo de La Guilde (PNG, version pour fond sombre) : fabriqué par tools/faire-logo-email.js, publié avec le site.
+// Il n'apparaît dans les e-mails qu'une fois le site publié avec ce fichier.
+const LOGO_EMAIL_URL = 'https://sousloeildemelusine.fr/img/logo-email.png';
 
 // ── Types d'emails autorisés ──
 // Sécurité : on refuse tout type non listé pour éviter les abus
@@ -240,8 +253,8 @@ function escapeHtml(value) {
 // =============================================================================
 
 /**
- * Construit le HTML complet d'un email avec le thème Mélusine.
- * Structure : en-tête "Sous l'Œil de Mélusine" + carte avec titre/champs + paragraphe + pied.
+ * Construit le HTML complet d'un email avec la charte 2027 (carte crème sur fond clair, bandeau sombre avec le logo).
+ * Structure : bandeau "Sous l'Œil de Mélusine" + encadré titre/champs + paragraphe + pied + lien du site.
  *
  * @param {Object} options
  * @param {string} options.titreBloc    - Titre affiché dans la carte (ex: "Inscription confirmée !")
@@ -255,6 +268,8 @@ function escapeHtml(value) {
 function buildEmailHtml(options) {
   // Fusionner les couleurs custom avec les défauts
   const c = { ...DEFAULT_COLORS, ...(options.colors || {}) };
+  const policeTexte = "Georgia,'Times New Roman',serif";
+  const policeTitre = "'Cinzel',Georgia,'Times New Roman',serif";   // Cinzel seulement si le client de messagerie la connaît
 
   // Construction des lignes de champs (Pseudo, Table, Créneau...)
   let champsHtml = '';
@@ -264,22 +279,45 @@ function buildEmailHtml(options) {
     }
   }
 
-  // Template HTML — identique à l'ancien code.gs mais en template literal
-  return `<div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;padding:24px">`
-    + `<div style="background:${c.bg};border-radius:16px;padding:32px;color:${c.text}">`
-    + `<h1 style="font-family:serif;color:${c.accent};font-size:24px;margin:0 0 8px">Sous l'Œil de Mélusine</h1>`
-    + `<p style="color:${c.muted};font-size:13px;margin:0 0 24px">Convention JDR &middot; Poitiers</p>`
-    + `<div style="background:${c.cardBg};border-radius:12px;padding:24px;margin-bottom:24px">`
-    + `<h2 style="color:${options.couleurTitre};font-size:18px;margin:0 0 12px">${options.titreBloc}</h2>`
+  // Mise en page en TABLEAUX avec styles en ligne : c'est la seule structure que tous les clients de messagerie
+  // (dont Outlook) affichent correctement. Largeur 600 px maximum, qui se réduit sur téléphone.
+  // L'attribut bgcolor double chaque fond : certains clients ignorent le style « background ».
+  return `<!DOCTYPE html>`
+    + `<html lang="fr"><head><meta charset="utf-8">`
+    + `<meta name="viewport" content="width=device-width, initial-scale=1">`
+    // Charte claire : on le dit aux clients qui respectent ces deux balises (certains forcent quand même leur thème sombre)
+    + `<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">`
+    + `<title>Sous l'Œil de Mélusine</title></head>`
+    + `<body style="margin:0;padding:0;background:${c.bg}" bgcolor="${c.bg}">`
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${c.bg}" style="background:${c.bg}"><tr>`
+    + `<td align="center" style="padding:24px 12px">`
+    + `<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${c.cardBg}" style="width:100%;max-width:600px;background:${c.cardBg};border:1px solid ${c.border};border-radius:12px">`
+    // Bandeau sombre : logo + nom de la convention
+    + `<tr><td bgcolor="${c.band}" style="background:${c.band};padding:20px 24px;border-radius:12px 12px 0 0">`
+    + `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>`
+    + `<td valign="middle" style="padding-right:16px"><img src="${LOGO_EMAIL_URL}" width="72" height="68" alt="La Guilde — Poitiers" style="display:block;border:0;width:72px;height:68px"></td>`
+    + `<td valign="middle">`
+    + `<div style="font-family:${policeTitre};color:${c.bandText};font-size:22px;line-height:1.25;margin:0">Sous l'Œil de Mélusine</div>`
+    + `<div style="font-family:${policeTexte};color:${c.bandSub};font-size:13px;margin:4px 0 0">Convention JDR &middot; Poitiers</div>`
+    + `</td></tr></table></td></tr>`
+    // Liseré orange (décoratif)
+    + `<tr><td height="3" bgcolor="${c.fill}" style="background:${c.fill};height:3px;font-size:0;line-height:0">&nbsp;</td></tr>`
+    // Contenu
+    + `<tr><td style="padding:28px 24px 24px;font-family:${policeTexte};color:${c.text};font-size:15px;line-height:1.6">`
+    // Encadré : titre + champs, avec un trait de couleur à gauche
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${c.box}" style="background:${c.box};border-left:4px solid ${options.couleurTitre};border-radius:6px"><tr>`
+    + `<td style="padding:18px 20px;font-family:${policeTexte};color:${c.text};font-size:15px;line-height:1.6">`
+    + `<h2 style="font-family:${policeTitre};color:${options.couleurTitre};font-size:19px;line-height:1.3;margin:0 0 12px">${options.titreBloc}</h2>`
     + champsHtml
-    + `</div>`
-    + (options.paragraphe ? `<p style="color:${c.light};font-size:14px;line-height:1.6">${options.paragraphe}</p>` : '')
-    + (options.pied ? `<p style="color:${c.muted};font-size:12px;margin-top:24px">${options.pied}</p>` : '')
+    + `</td></tr></table>`
+    + (options.paragraphe ? `<p style="font-family:${policeTexte};color:${c.light};font-size:14px;line-height:1.6;margin:20px 0 0">${options.paragraphe}</p>` : '')
+    + (options.pied ? `<p style="font-family:${policeTexte};color:${c.muted};font-size:13px;margin:20px 0 0">${options.pied}</p>` : '')
     // Lien vers le site ajouté automatiquement dans tous les emails
-    + `<p style="color:${c.muted};font-size:12px;margin-top:16px;text-align:center;border-top:1px solid ${c.muted}33;padding-top:16px">`
-    + `<a href="${SITE_URL}" style="color:${c.accent};text-decoration:none">${SITE_URL}</a>`
+    + `<p style="font-family:${policeTexte};color:${c.muted};font-size:13px;margin:24px 0 0;text-align:center;border-top:1px solid ${c.border};padding-top:16px">`
+    + `<a href="${SITE_URL}" style="color:${c.accent};text-decoration:underline">${SITE_URL}</a>`
     + `</p>`
-    + `</div></div>`;
+    + `</td></tr></table>`
+    + `</td></tr></table></body></html>`;
 }
 
 

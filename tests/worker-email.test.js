@@ -48,6 +48,10 @@ const ACCENTS = "Éloïse d'Aubigné — œuvre";
  * le « < » qui le précède est échappé : seuls les débuts de balise réels sont interdits.
  */
 function assertNoInjection(html, contexte) {
+  // Le logo de l'en-tête (fixe, écrit par le gabarit, pas par un utilisateur) est la seule image légitime :
+  // on le retire avant de chercher une balise <img> injectée.
+  // (certains appels passent le HTML en JSON : les guillemets y sont précédés d'une barre oblique inverse)
+  html = html.split('\\"').join('"').replace('<img src="https://sousloeildemelusine.fr/img/logo-email.png"', '<logo');
   for (const interdit of ['<script', '<img', '<b onmouseover', '"><b']) {
     assert.ok(!html.includes(interdit), contexte + ' : contient « ' + interdit + ' » non échappé');
   }
