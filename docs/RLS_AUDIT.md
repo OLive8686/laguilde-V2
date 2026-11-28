@@ -1,0 +1,39 @@
+# Règles d'accès (RLS) : état et marche à suivre
+
+## À quoi ça sert
+
+La base est interrogée **directement par le navigateur** avec une clé publique (visible dans le dépôt, c'est normal). Ce qui empêche un visiteur de lire ou de modifier ce qu'il ne doit pas, ce sont les **règles RLS** (« Row Level Security ») de chaque table. Fermer une page du site (rideau d'accès) ne protège rien : n'importe qui peut appeler la base sans passer par les pages.
+
+## État au 28/11/2026 (lecture de `pg_policies`)
+
+| Table | Lecture | Écriture | Verdict | Suite |
+|---|---|---|---|---|
+| `profiles` | soi-même + admin | `nom` seulement (colonne) | **Corrigé** (migrations 004, 005) | — |
+| `presences` | soi-même | soi-même | Bon | — |
+| `accompagnants` | parent + admin | parent | Bon | — |
+| `creneaux_benevoles` | publique (sans donnée perso) | admin | Bon | — |
+| `benevoles` | **publique, e-mails compris** | **tout connecté, n'importe quel e-mail** | **À corriger** : migration 006 (préparée) | Appliquer avant l'ouverture aux bénévoles |
+| `inscriptions` | **publique, e-mails compris** | **tout connecté, n'importe quel e-mail** | **À corriger** : migration 007 (à écrire) | Avant l'ouverture des inscriptions aux tables |
+| `repas` | **publique, e-mails compris** | **tout connecté, n'importe quel e-mail** | **À corriger** : migration 007 | Idem |
+| `programme` | **publique : propositions en attente et e-mail des MJ lisibles** | **tout connecté, y compris `statut_table = 'validé'`** ; modification : admin | **À corriger** : migration 007 | Avant l'ouverture aux MJ |
+| `config`, `animations`, `restauration`, `audit_log`, `recap_email_log` | non relues dans cette lecture | — | À relire | `audit_log` : 1 règle ; `recap_email_log` : aucune règle (accès fermé, voulu) |
+
+Les conditions ont été lues tronquées (160 caractères) : le texte complet des règles `*_update_own` et `*_select_own` n'a pas été relu.
+
+## Principe des corrections
+
+- Les lectures « publiques » nécessaires à l'affichage (places restantes, pseudos des inscrits) passent par une **vue** qui n'expose que les colonnes autorisées, **sans e-mail**. Exemple : `benevoles_publics` (migration 006).
+- La table elle-même n'est lisible que par son propriétaire et par les admins.
+- Les insertions exigent que l'**e-mail de la ligne soit celui du jeton** de session.
+- Une vue simple est modifiable : on lui retire tous les droits puis on ne donne que `SELECT`.
+- Les nouvelles règles sont créées avant la suppression des anciennes.
+
+## Contrôles après chaque migration
+
+1. Test SQL en lecture seule `tests/00N_*_test.sql` : toutes les lignes ✅.
+2. **Appel anonyme** (sans compte), qui doit renvoyer 0 ligne sur la table et seulement les colonnes publiques sur la vue.
+3. **Test à deux comptes** : le compte A s'inscrit ; le compte B ne voit ni l'e-mail ni les lignes privées de A, et ne peut pas inscrire A.
+
+## Maintenance
+
+Après toute création de table ou modification de règle : relire `pg_policies` (requête dans l'historique du projet : `SELECT tablename, policyname, cmd, roles, qual, with_check FROM pg_policies WHERE schemaname = 'public'`) et mettre ce tableau à jour.
