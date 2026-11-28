@@ -28,6 +28,21 @@ Les conditions ont été lues tronquées (160 caractères) : le texte complet de
 - Une vue simple est modifiable : on lui retire tous les droits puis on ne donne que `SELECT`.
 - Les nouvelles règles sont créées avant la suppression des anciennes.
 
+## AVANT d'appliquer 006 ou 007 : les déclencheurs doivent être SECURITY DEFINER
+
+Ces migrations réduisent ce qu'un utilisateur peut LIRE dans `benevoles`, `inscriptions`, `repas` et `programme`. Un déclencheur ou une fonction qui lit ces tables « avec les droits de l'appelant » (non SECURITY DEFINER) ne verrait plus que les lignes de l'utilisateur : promotion de la liste d'attente, contrôle de doublon ou de capacité, présences, e-mails pourraient alors échouer **sans message**. Les fichiers du dépôt déclarent ces fonctions SECURITY DEFINER, mais la base réelle n'a pas été relue. Lancer (lecture seule) :
+
+```sql
+SELECT c.relname AS table_name, t.tgname AS declencheur, p.proname AS fonction, p.prosecdef AS security_definer
+FROM pg_trigger t
+JOIN pg_class c ON c.oid = t.tgrelid
+JOIN pg_proc p ON p.oid = t.tgfoid
+WHERE c.relname IN ('benevoles', 'inscriptions', 'repas', 'programme') AND NOT t.tgisinternal
+ORDER BY c.relname, t.tgname;
+```
+
+Toute ligne avec `security_definer = false` est à examiner (lit-elle d'autres lignes que celles de l'appelant ?) **avant** d'appliquer. Aucun déclencheur n'est modifié par ces migrations.
+
 ## Contrôles après chaque migration
 
 1. Test SQL en lecture seule `tests/00N_*_test.sql` : toutes les lignes ✅.

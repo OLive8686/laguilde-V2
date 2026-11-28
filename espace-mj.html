@@ -170,7 +170,7 @@
 
 <!-- Scripts partagés puis spécifiques -->
 <script src="edition.js?v=2"></script>
-<script src="app.supabase.js?v=6"></script>
+<script src="app.supabase.js?v=7"></script>
 <script>
 (function() {
 'use strict';
@@ -192,10 +192,11 @@ window.onPageInit = async function() {
 
     // Peupler le select des créneaux dynamiquement depuis les données du programme
     var allData = await fetchAllPublic();
-    if (allData && allData.programme) {
+    if (allData) {
         var creneauxSet = {};
         var creneaux = [];
-        allData.programme.forEach(function(p) {
+        (allData.programme || []).forEach(function(p) {   // programme absent (lecture échouée) : on garde la liste officielle
+
             if (p.creneau && !creneauxSet[p.creneau]) {
                 creneauxSet[p.creneau] = true;
                 creneaux.push(p.creneau);

@@ -45,7 +45,7 @@ WITH verifs (n, name, ok, detail) AS (
   SELECT 6, 'vue ' || v || ' : aucune colonne d''e-mail ni de téléphone',
          NOT EXISTS (SELECT 1 FROM information_schema.columns
                      WHERE table_schema = 'public' AND table_name = v
-                       AND column_name ~* '(e_?mail|^mail|tel|phone)'),
+                       AND column_name ~* '(e_?mail|mail|tel|phone)'),
          'attendu : aucune'
   FROM (VALUES ('inscriptions_publiques'), ('repas_publics'), ('programme_public')) AS vues(v)
   UNION ALL

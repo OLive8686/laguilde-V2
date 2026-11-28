@@ -51,7 +51,7 @@ CREATE OR REPLACE VIEW public.repas_publics AS
   WHERE statut = 'inscrit';
 
 -- programme_public : liste des colonnes construite d'après la table réelle, en excluant les colonnes
--- de coordonnées (email*, mail*, tel*, phone*). Évite d'écrire à la main une liste que je n'ai pas pu
+-- de coordonnées (tout nom contenant email, mail, tel ou phone). Évite d'écrire à la main une liste que je n'ai pas pu
 -- relire dans la base ; s'arrête si le résultat est vide ou si une colonne sensible subsiste.
 DROP VIEW IF EXISTS public.programme_public;
 DO $$
@@ -63,7 +63,7 @@ BEGIN
   FROM information_schema.columns
   WHERE table_schema = 'public'
     AND table_name = 'programme'
-    AND column_name !~* '^(e_?mail|mail|tel|phone)';
+    AND column_name !~* '(e_?mail|mail|tel|phone)';   -- sous-chaîne : contact_email, mj_phone… sont exclus aussi
 
   IF colonnes IS NULL THEN
     RAISE EXCEPTION 'Aucune colonne publique trouvée pour programme : vérifier le nom de la table.';

@@ -31,7 +31,19 @@ test('les vues à colonnes fixes n\'exposent ni e-mail ni téléphone', () => {
 });
 
 test('programme_public exclut par motif les colonnes d\'e-mail, de mail et de téléphone', () => {
-  assert.match(m, /column_name !~\* '\^\(e_\?mail\|mail\|tel\|phone\)'/);
+  const motifMigration = /column_name !~\* '([^']+)'/.exec(m);
+  assert.ok(motifMigration, 'filtre de colonnes introuvable dans la migration');
+  const motifTest = /column_name ~\* '([^']+)'/.exec(lire('tests/007_inscriptions_repas_programme_rls_test.sql'));
+  assert.ok(motifTest, 'filtre de colonnes introuvable dans le test SQL');
+  assert.equal(motifMigration[1], motifTest[1], 'la migration et le test SQL doivent utiliser le MÊME motif');
+  // Comportement : ces noms de colonnes doivent être exclus de la vue
+  const regle = new RegExp(motifMigration[1], 'i');
+  for (const sensible of ['email_mj', 'contact_email', 'discord_mail', 'mj_phone', 'telephone', 'mail']) {
+    assert.ok(regle.test(sensible), sensible + ' doit être exclue');
+  }
+  for (const publique of ['jeu', 'mj', 'systeme', 'description', 'content_warning', 'creneau', 'places', 'places_web', 'statut_table']) {
+    assert.ok(!regle.test(publique), publique + ' ne doit pas être exclue (le site en a besoin)');
+  }
   assert.match(m, /est_ma_table/);
 });
 
