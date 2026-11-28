@@ -1,0 +1,40 @@
+# E-mails de compte en français (Supabase Auth)
+
+## À quoi ça sert
+
+Quand quelqu'un crée un compte par e-mail et mot de passe, demande un nouveau mot de passe ou change d'adresse, **Supabase** envoie un e-mail. Il part de `noreply@sousloeildemelusine.fr` par le SMTP personnalisé configuré dans Supabase (serveur Proton Mail, vérifié le 28/11/2026), **sans passer par MailerSend**. Par défaut, ces e-mails sont en **anglais** (« Confirm your signup / Follow this link to confirm your user »).
+
+Les modèles de ce dossier (`docs/emails-compte/`) sont leur version française. Ils ne sont **pas** les e-mails du Worker (confirmation d'inscription à une table, rappel, etc. : voir `worker-email.js`).
+
+## Marche à suivre (dans le tableau de bord, à faire à la main)
+
+Pour chaque modèle :
+1. Supabase → **Authentication** → **Emails** → onglet **Templates**.
+2. Choisir le modèle (colonne de gauche) selon le tableau ci-dessous.
+3. Champ **Subject** : coller l'objet indiqué.
+4. Champ **Message body** (code HTML) : remplacer tout le contenu par celui du fichier (Ctrl+A puis Ctrl+V). Les fragments `{{ .ConfirmationURL }}`, `{{ .Token }}`, `{{ .Email }}` et `{{ .NewEmail }}` sont remplis automatiquement par Supabase : **ne pas les modifier**.
+5. **Save changes**.
+
+| Modèle Supabase | Fichier | Objet (Subject) |
+|---|---|---|
+| Confirm signup | `confirmation-inscription.html` | Confirmez votre inscription — Sous l'Œil de Mélusine |
+| Reset password | `mot-de-passe-oublie.html` | Réinitialisation de votre mot de passe — Sous l'Œil de Mélusine |
+| Magic link | `lien-de-connexion.html` | Votre lien de connexion — Sous l'Œil de Mélusine |
+| Change email address | `changement-adresse.html` | Confirmez votre nouvelle adresse e-mail — Sous l'Œil de Mélusine |
+| Invite user | `invitation.html` | Vous êtes invité·e — Sous l'Œil de Mélusine |
+| Reauthentication | `reauthentification.html` | Votre code de confirmation — Sous l'Œil de Mélusine |
+
+**Priorité :** « Confirm signup » et « Reset password » (les deux seuls utilisés par le site aujourd'hui, à ma connaissance). Les autres peuvent suivre.
+
+## Vérifier
+
+1. Créer un compte de test (adresse jamais utilisée) : l'e-mail reçu est en français, le bouton mène bien au site.
+2. « Mot de passe oublié ? » sur la fenêtre de connexion : l'e-mail est en français.
+3. Regarder le message dans le mode clair **et** le mode sombre de la messagerie (le modèle a un fond clair volontaire pour rester lisible partout).
+
+## Limites et maintenance
+
+- Les noms de variables (`{{ .ConfirmationURL }}`…) sont ceux de Supabase Auth à ma connaissance ; je ne les ai pas vérifiés sur la version actuelle du tableau de bord. L'aperçu de Supabase ou un compte de test le confirme.
+- Le nom d'expéditeur (« Sous l'oeil de Melusine », sans accents) se règle dans **SMTP Settings** → *Sender name*. Il peut être mis avec accents : « Sous l'Œil de Mélusine ».
+- Si le SMTP change (autre fournisseur) ou si le projet Supabase est recréé, **refaire cette procédure** : les modèles sont stockés dans Supabase, pas dans le site.
+- Le mot de passe du SMTP expire ou change selon le fournisseur : si les e-mails de compte cessent d'arriver, c'est le premier point à contrôler (Authentication → Emails → SMTP Settings).
