@@ -65,3 +65,17 @@ test('toutes les pages chargent la même version de styles.css que le précharge
     if (m) assert.equal(m[1], dansPrefetch, f + ' : version de styles.css différente du préchargement');
   }
 });
+
+test('toutes les pages chargent la même version de acces.js (sinon un ancien rideau reste en cache)', () => {
+  const versions = new Set();
+  for (const f of fs.readdirSync(racine).filter((x) => x.endsWith('.html') && x !== 'index.2026.html')) {
+    const m = /acces\.js\?v=(\d+)/.exec(lire(f));
+    if (m) versions.add(m[1]);
+  }
+  assert.equal(versions.size, 1, 'versions de acces.js différentes : ' + [...versions].join(', '));
+});
+
+test('la page Bénévoles n\'affiche pas de places inventées quand la liste des bénévoles est illisible', () => {
+  assert.match(lire('app.supabase.js'), /benevoles_erreur: !!\(results\[4\] && results\[4\]\.error\)/);
+  assert.match(lire('benevoles.html'), /if \(!allData \|\| allData\.benevoles_erreur\)/);
+});

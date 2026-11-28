@@ -89,12 +89,21 @@
   /** Cache, dans une page ouverte, les liens vers les pages fermées (un visiteur n'a pas à cliquer dans le vide). */
   function masquerLiensFermes() {
     if (!document.addEventListener) return;
-    document.addEventListener('DOMContentLoaded', function () {
+    function passer() {
       var liens = document.querySelectorAll('a[href]');
       for (var i = 0; i < liens.length; i++) {
         if (!lienFerme(liens[i].getAttribute('href'))) continue;
         var ligne = liens[i].closest ? liens[i].closest('li') : null;
         (ligne || liens[i]).style.display = 'none';
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      passer();
+      // Les pages construisent une partie de leur contenu après coup (ex. « Voir le programme » dans
+      // Mes inscriptions) : on repasse quand le contenu change. Changer un style ne déclenche pas
+      // l'observateur (il ne suit que l'ajout de nœuds), donc pas de boucle.
+      if (typeof MutationObserver === 'function' && document.body) {
+        new MutationObserver(passer).observe(document.body, { childList: true, subtree: true });
       }
     });
   }

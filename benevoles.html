@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="acces.js?v=1"></script><!-- rideau équipe : à retirer au lancement public (docs/ACCES_EQUIPE.md) -->
+    <script src="acces.js?v=2"></script><!-- rideau équipe : à retirer au lancement public (docs/ACCES_EQUIPE.md) -->
     <title>Espace Bénévoles — Sous l'Œil de Mélusine</title>
     <meta name="description" content="Inscrivez-vous comme bénévole pour la convention Sous l'Œil de Mélusine.">
     <link rel="preload" href="fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -185,13 +185,14 @@ function updateBenevoleView(allData) {
 async function loadCreneauxBenevoles(allData) {
     try {
         // Utiliser les données du endpoint groupé (0 appels supplémentaires)
-        var creneaux = (allData && allData.creneaux_benevoles) ? allData.creneaux_benevoles : null;
-        if (!creneaux) {
-            // Fallback : charger directement depuis Supabase
-            var { data } = await APP.supabase.from('creneaux_benevoles').select('*');
-            creneaux = data || [];
-        }
         var grid = document.getElementById('benevoleGrid');
+        if (!allData || allData.benevoles_erreur) {
+            // Pas de données fiables : on n'affiche PAS les créneaux avec toutes leurs places libres
+            // (ce serait faux et pousserait à s'inscrire sur un créneau plein).
+            grid.innerHTML = '<p style="text-align:center;color:var(--text-muted);font-size:16px;padding:40px 0">Impossible de charger les créneaux pour le moment. Rechargez la page dans quelques instants.</p>';
+            return;
+        }
+        var creneaux = allData.creneaux_benevoles || [];
         if (!creneaux || creneaux.length === 0) {
             grid.innerHTML = '<p style="text-align:center;color:var(--text-muted);font-size:16px;padding:40px 0">Aucun créneau bénévole disponible pour le moment.</p>';
             return;

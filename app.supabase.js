@@ -698,6 +698,10 @@ async function _fetchAllDataImpl() {
             inscriptions: inscriptionsRows,  // alias pour compatibilité
             creneaux_benevoles: creneauxBen,
             benevoles_all: benevolesAll,
+            // Vrai si la liste publique des bénévoles n'a pas pu être lue (ex. vue absente) : les places
+            // restantes seraient alors FAUSSES (tous les créneaux paraîtraient libres). La page Bénévoles
+            // affiche un message d'erreur plutôt que de montrer ces chiffres.
+            benevoles_erreur: !!(results[4] && results[4].error),
             restauration: results[5].data || [],
             animations: results[6].data || [],
             repas_count: repasAll.length

@@ -7,10 +7,12 @@
 --   sur la version qui lit la table « benevoles » (et non la vue) : sinon la vue supprimée casse l'affichage.
 -- =============================================================================
 
+DROP POLICY IF EXISTS benevoles_select_public ON public.benevoles;
 CREATE POLICY benevoles_select_public ON public.benevoles
   FOR SELECT TO public
   USING (true);
 
+DROP POLICY IF EXISTS benevoles_insert_auth ON public.benevoles;
 CREATE POLICY benevoles_insert_auth ON public.benevoles
   FOR INSERT TO public
   WITH CHECK (auth.uid() IS NOT NULL);
