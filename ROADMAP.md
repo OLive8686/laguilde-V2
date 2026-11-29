@@ -149,7 +149,11 @@ Après la rédaction de cette section (13/05/2026), une partie a été livrée a
 | Historique des modifications admin (`audit_log`) | **Fait** : `audit_log.sql` (table + triggers sur 7 tables, lecture réservée aux admins). Déploiement en base à confirmer. Reste : durée de conservation et purge (données personnelles) |
 | Voir la liste des présents par jour | **Fait** dans l'outil du jour J (`melusine-convention-2026.html` : vues samedi, dimanche, repas, bénévoles, tables) |
 | Pointage le jour J (« arrivé·e ») | **Fait** dans le même outil, mais les coches restent **dans le navigateur de l'appareil** : jamais renvoyées à Supabase |
-| Tout le reste (changer créneau, renommer, annuler une table, inscription manuelle, déplacer une inscription, fusion de comptes, modifier pseudo ou e-mail…) | **Non fait** |
+| Phase 1 (29/11/2026) : annulation de sa table par le MJ (`mj_annuler_ma_table`, migration 017) | **Fait** (aussi utilisable par un admin) |
+| Phase 2 (29/11/2026) : panneau Admin « Inscriptions par table » : ajouter un joueur (avec ou sans compte : adresse factice `@sans-compte.invalid`, e-mails ignorés), liste d'attente si table pleine, déplacer, annuler une inscription, modifier une table (jamais ses places), annuler une table (migration 018) | **Fait, à vérifier en recette** (migration à appliquer, `tests/018_admin_gestion_directe_test.sql`) |
+| Phase 3 : repas à la main, bénévolat (qui est où, quand), gestion des créneaux bénévoles (ajouter, retirer, places), présences manuelles | **Non fait** |
+| Phase 4 : comptes (corriger un pseudo ou une adresse, fusionner deux comptes) | **Non fait** |
+| Décisions : le nombre de places fixé par le MJ reste souverain (aucun dépassement, même par un admin) ; table pleine = refus ou liste d'attente explicite ; au déplacement, e-mail « confirmation » de la nouvelle table | Décidé le 29/11/2026 |
 
 **Règle pour toute nouvelle action d'écriture admin** : chaque nouvelle fonction SQL de type `SECURITY DEFINER` doit (1) vérifier le rôle `admin` dans `profiles`, (2) avoir un `SET search_path`, (3) réserver `EXECUTE` aux utilisateurs connectés (`REVOKE … FROM PUBLIC, anon`). Voir la section « Sécurité » de `CLAUDE.md`. À arbitrer avant le gel du périmètre du 10/01/2027 : ce chantier est le plus gros, une partie seulement sera faisable.
 

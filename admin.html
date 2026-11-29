@@ -215,6 +215,10 @@ async function loadAdminPanel() {
                 return i.creneau === p.creneau && i.jeu === p.jeu && i.statut === 'attente';
             });
             return {
+                id: p.id,
+                systeme: p.systeme || '',
+                description: p.description || '',
+                content_warning: p.content_warning || '',
                 jeu: p.jeu,
                 creneau: p.creneau,
                 max: parseInt(p.places) || 0,
@@ -223,6 +227,9 @@ async function loadAdminPanel() {
             };
         });
 
+        // Mémorisés pour les formulaires de gestion en direct (déplacer, modifier…) : ils lisent ces listes par numéro
+        window._adminTables = stats;
+        window._adminInscriptions = insResult.data || [];
         renderAdminPanel({
             inscriptions: insResult.data || [],
             stats: stats,
@@ -285,7 +292,8 @@ function renderAdminPanel(data) {
              +   '<span class="admin-attente-date">' + dateLisible(i) + '</span>'
              +   '<span class="admin-attente-actions">'
              +     promouvoirBtn
-             +     '<button class="btn btn-small btn-red" onclick="adminSupprimer(' + i.id + ')" title="Retirer de la table">✕</button>'
+             +     '<button class="btn btn-small" onclick="adminDeplacer(' + Number(i.id) + ')" title="Déplacer vers une autre table">⇄</button>'
+             +     '<button class="btn btn-small btn-red" onclick="adminSupprimer(' + Number(i.id) + ')" title="Annuler cette inscription">✕</button>'
              +   '</span>'
              + '</li>';
     }
@@ -294,7 +302,7 @@ function renderAdminPanel(data) {
     var tablesViewHtml = '';
     if ((data.stats || []).length > 0) {
         tablesViewHtml = '<h3 class="admin-subtitle" style="margin-top:32px">Inscriptions par table</h3>';
-        tablesViewHtml += (data.stats || []).map(function(s) {
+        tablesViewHtml += (data.stats || []).map(function(s, indexTable) {
             var inscrits = allInscriptions
                 .filter(function(i) { return i.creneau === s.creneau && i.jeu === s.jeu && i.statut === 'inscrit'; })
                 .sort(sortById);
@@ -315,6 +323,11 @@ function renderAdminPanel(data) {
                  +   '<h4 class="admin-table-title">' + escHtml(s.jeu)
                  +     ' <span class="admin-table-creneau">— ' + escHtml(s.creneau) + ' (' + inscrits.length + '/' + s.max + ')</span>'
                  +   '</h4>'
+                 +   '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px">'
+                 +     '<button class="btn btn-small btn-green" onclick="adminAjouterJoueur(' + indexTable + ')">＋ Ajouter un joueur</button>'
+                 +     '<button class="btn btn-small" onclick="adminModifierTable(' + indexTable + ')">✎ Modifier la table</button>'
+                 +     '<button class="btn btn-small btn-red" onclick="adminAnnulerTable(' + indexTable + ')">Annuler la table</button>'
+                 +   '</div>'
                  +   '<p class="admin-table-section">Inscrit·e·s</p>'
                  +   inscritsHtml
                  +   attenteHtml
@@ -518,15 +531,205 @@ window.adminPromouvoir = async function(id) {
     } catch(e) { toast(e.message, 'error'); }
 };
 
-window.adminSupprimer = async function(id) {
-    if (!confirm('Supprimer cette inscription ?')) return;
+// ── Gestion en direct (migration 018) ──────────────────────────────────────────────────────────────────────
+// Toutes ces actions passent par des fonctions SQL réservées aux admins (la base revérifie le rôle à chaque appel) :
+// ce code ne fait que présenter des formulaires et relayer la réponse. Les formulaires sont construits avec le DOM
+// (textContent), jamais avec du HTML assemblé à partir de données : un nom piégé ne peut rien exécuter.
+
+/**
+ * Appelle une fonction SQL admin et renvoie sa réponse, ou lève une Error portant le message de la base.
+ * @param {string} nom - Nom de la fonction SQL
+ * @param {Object} parametres - Paramètres nommés
+ * @returns {Promise<Object>} La réponse { ok: true, ... }
+ * @throws {Error} message lisible ; e.complete = true si la table est pleine
+ */
+async function adminRpc(nom, parametres) {
+    var r = await APP.supabase.rpc(nom, parametres);
+    var d = r && r.data;
+    if (r && r.error) throw new Error(r.error.message || 'Erreur');
+    if (!d || d.error || !d.ok) {
+        var erreur = new Error((d && d.error) || 'Erreur');
+        erreur.complete = !!(d && d.complete);
+        throw erreur;
+    }
+    return d;
+}
+window.adminRpc = adminRpc;
+
+/**
+ * Inscrit un joueur sur une table ; si la table est pleine, propose la liste d'attente (jamais de dépassement).
+ * @param {Object} table - Une entrée de window._adminTables (jeu, creneau…)
+ * @param {string} nom - Nom ou pseudo
+ * @param {string} email - Adresse (vide = joueur sans compte, adresse factice côté base)
+ * @returns {Promise<string>} Message de succès
+ */
+async function adminInscrireAvecRepli(table, nom, email) {
+    var parametres = { p_nom: nom, p_email: email, p_jeu: table.jeu, p_creneau: table.creneau, p_attente: false };
     try {
-        var { error } = await APP.supabase.from('inscriptions')
-            .update({ statut: 'supprimé' })
-            .eq('id', id);
-        if (error) throw error;
+        await adminRpc('admin_inscrire_joueur', parametres);
+        return nom + ' est inscrit·e à « ' + table.jeu + ' ».';
+    } catch (e) {
+        if (!e.complete) throw e;
+        if (!window.confirm(e.message + '.\n\nL\'ajouter en liste d\'attente ?')) throw new Error('Table complète : personne n\'a été ajouté.');
+        parametres.p_attente = true;
+        await adminRpc('admin_inscrire_joueur', parametres);
+        return nom + ' est en liste d\'attente pour « ' + table.jeu + ' ».';
+    }
+}
+window.adminInscrireAvecRepli = adminInscrireAvecRepli;
+
+/**
+ * Ouvre un formulaire modal.
+ * @param {string} titre
+ * @param {string} intro - Phrase d'explication (texte brut)
+ * @param {Array} champs - [{ id, label, type: 'text'|'textarea'|'select', valeur, options: [{valeur, libelle}], requis, aide }]
+ * @param {string} libelleBouton
+ * @param {Function} onValider - async (valeurs) => message de succès (string) ; lève une Error pour afficher une erreur
+ */
+function adminOuvrirFormulaire(titre, intro, champs, libelleBouton, onValider) {
+    var ancien = document.getElementById('adminFormModal');
+    if (ancien) ancien.remove();
+    var overlay = document.createElement('div');
+    overlay.className = 'modal-overlay active';
+    overlay.id = 'adminFormModal';
+    var boite = document.createElement('div');
+    boite.className = 'modal';
+    boite.style.maxWidth = '520px';
+    var fermer = document.createElement('button');
+    fermer.className = 'modal-close'; fermer.type = 'button'; fermer.textContent = '✕';
+    fermer.onclick = function() { overlay.remove(); };
+    var h = document.createElement('h3'); h.textContent = titre;
+    var p = document.createElement('p'); p.textContent = intro;
+    boite.appendChild(fermer); boite.appendChild(h); boite.appendChild(p);
+
+    var elements = {};
+    champs.forEach(function(c) {
+        var groupe = document.createElement('div');
+        groupe.style.marginBottom = '14px';
+        var etiquette = document.createElement('label');
+        etiquette.textContent = c.label + (c.requis ? ' *' : '');
+        etiquette.style.cssText = 'display:block;font-size:14px;margin-bottom:6px;color:var(--text-muted)';
+        var champ;
+        if (c.type === 'select') {
+            champ = document.createElement('select');
+            (c.options || []).forEach(function(o) {
+                var opt = document.createElement('option'); opt.value = o.valeur; opt.textContent = o.libelle; champ.appendChild(opt);
+            });
+        } else if (c.type === 'textarea') {
+            champ = document.createElement('textarea'); champ.rows = 3;
+        } else {
+            champ = document.createElement('input'); champ.type = 'text';
+        }
+        champ.className = 'mj-input';
+        if (c.valeur !== undefined && c.valeur !== null) champ.value = c.valeur;
+        elements[c.id] = champ;
+        groupe.appendChild(etiquette); groupe.appendChild(champ);
+        if (c.aide) {
+            var aide = document.createElement('div');
+            aide.textContent = c.aide; aide.style.cssText = 'font-size:13px;color:var(--text-muted);margin-top:4px';
+            groupe.appendChild(aide);
+        }
+        boite.appendChild(groupe);
+    });
+
+    var message = document.createElement('div');
+    message.style.cssText = 'min-height:20px;margin:8px 0;font-size:14px;color:var(--danger)';
+    var bouton = document.createElement('button');
+    bouton.type = 'button'; bouton.className = 'btn btn-primary'; bouton.textContent = libelleBouton;
+    bouton.onclick = async function() {
+        var valeurs = {};
+        for (var i = 0; i < champs.length; i++) {
+            var v = elements[champs[i].id].value.trim();
+            if (champs[i].requis && !v) { message.textContent = '« ' + champs[i].label + ' » est obligatoire.'; return; }
+            valeurs[champs[i].id] = v;
+        }
+        bouton.disabled = true; message.textContent = '';
+        try {
+            var succes = await onValider(valeurs);
+            overlay.remove();
+            if (window.invalidateCache) invalidateCache();
+            toast(succes || 'Fait.', 'success');
+            loadAdminPanel();
+        } catch (e) {
+            message.textContent = e.message || 'Erreur';
+            bouton.disabled = false;
+        }
+    };
+    boite.appendChild(message); boite.appendChild(bouton);
+    overlay.appendChild(boite);
+    overlay.addEventListener('click', function(ev) { if (ev.target === overlay) overlay.remove(); });
+    document.body.appendChild(overlay);
+    var premier = elements[champs[0].id]; if (premier) premier.focus();
+}
+
+window.adminAjouterJoueur = function(indexTable) {
+    var table = (window._adminTables || [])[indexTable];
+    if (!table) return;
+    adminOuvrirFormulaire('Ajouter un joueur', '« ' + table.jeu + ' » — ' + table.creneau, [
+        { id: 'nom', label: 'Nom ou pseudo', type: 'text', requis: true },
+        { id: 'email', label: 'Adresse e-mail (facultatif)', type: 'text',
+          aide: 'À laisser vide si la personne n\'a pas de compte : elle sera inscrite avec son pseudo seulement, sans e-mail.' }
+    ], 'Inscrire', function(v) { return adminInscrireAvecRepli(table, v.nom, v.email); });
+};
+
+window.adminDeplacer = function(idInscription) {
+    var inscription = (window._adminInscriptions || []).filter(function(i) { return Number(i.id) === Number(idInscription); })[0];
+    var tables = window._adminTables || [];
+    if (!inscription) return;
+    var options = [];
+    tables.forEach(function(t, index) {
+        if (t.jeu === inscription.jeu && t.creneau === inscription.creneau) return;
+        options.push({ valeur: String(index), libelle: t.jeu + ' — ' + t.creneau + ' (' + t.inscrits + '/' + t.max + ')' });
+    });
+    if (options.length === 0) { toast('Aucune autre table disponible.', 'info'); return; }
+    adminOuvrirFormulaire('Déplacer ' + (inscription.nom || ''), 'Actuellement : « ' + inscription.jeu + ' » — ' + inscription.creneau, [
+        { id: 'cible', label: 'Nouvelle table', type: 'select', options: options, requis: true,
+          aide: 'La personne reçoit un e-mail de confirmation de sa nouvelle table (sauf si elle n\'a pas de compte).' }
+    ], 'Déplacer', async function(v) {
+        var cible = tables[Number(v.cible)];
+        if (!cible) throw new Error('Table cible introuvable.');
+        await adminRpc('admin_deplacer_inscription', { p_id: Number(idInscription), p_jeu: cible.jeu, p_creneau: cible.creneau });
+        return 'Inscription déplacée vers « ' + cible.jeu + ' ».';
+    });
+};
+
+window.adminModifierTable = function(indexTable) {
+    var t = (window._adminTables || [])[indexTable];
+    if (!t) return;
+    adminOuvrirFormulaire('Modifier la table', 'Le nombre de places (' + t.max + ') reste celui fixé par le MJ : il ne se modifie pas ici.', [
+        { id: 'jeu', label: 'Nom du jeu', type: 'text', valeur: t.jeu, requis: true },
+        { id: 'creneau', label: 'Créneau', type: 'text', valeur: t.creneau, requis: true, aide: 'Changer le nom ou le créneau met à jour les inscriptions de la table.' },
+        { id: 'systeme', label: 'Système', type: 'text', valeur: t.systeme },
+        { id: 'description', label: 'Description', type: 'textarea', valeur: t.description },
+        { id: 'content_warning', label: 'Avertissement de contenu', type: 'textarea', valeur: t.content_warning }
+    ], 'Enregistrer', async function(v) {
+        await adminRpc('admin_modifier_table', { p_id: String(t.id), p_jeu: v.jeu, p_creneau: v.creneau, p_systeme: v.systeme, p_description: v.description, p_content_warning: v.content_warning });
+        return 'Table modifiée.';
+    });
+};
+
+window.adminAnnulerTable = async function(indexTable) {
+    var t = (window._adminTables || [])[indexTable];
+    if (!t) return;
+    var actives = (window._adminInscriptions || []).filter(function(i) { return i.jeu === t.jeu && i.creneau === t.creneau && (i.statut === 'inscrit' || i.statut === 'attente'); }).length;
+    var question = 'Annuler la table « ' + t.jeu + ' » (' + t.creneau + ') ?\n\n'
+        + (actives === 0 ? 'Aucun joueur n\'est inscrit.' : actives + ' personne(s) inscrite(s) ou en liste d\'attente seront désinscrites et prévenues par e-mail (sauf sans compte).')
+        + '\n\nCette action est définitive.';
+    if (!window.confirm(question)) return;
+    try {
+        await adminRpc('mj_annuler_ma_table', { p_id: String(t.id) });
         if (window.invalidateCache) invalidateCache();
-        toast('Inscription supprimée', 'success');
+        toast('Table annulée.', 'success');
+        loadAdminPanel();
+    } catch (e) { toast('Annulation impossible : ' + e.message, 'error'); }
+};
+
+window.adminSupprimer = async function(id) {
+    if (!confirm('Annuler cette inscription ?\n\nLa personne est prévenue par e-mail (sauf si elle n\'a pas de compte) et la liste d\'attente avance.')) return;
+    try {
+        await adminRpc('admin_annuler_inscription', { p_id: Number(id) });
+        if (window.invalidateCache) invalidateCache();
+        toast('Inscription annulée', 'success');
         loadAdminPanel();
     } catch(e) { toast(e.message, 'error'); }
 };
