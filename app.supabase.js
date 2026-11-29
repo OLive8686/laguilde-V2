@@ -707,6 +707,10 @@ async function _fetchAllDataImpl() {
         // ── Calcul places restantes pour les créneaux bénévoles ──
         // (équivalent de getPostesBenevoles() dans l'ancien code.gs)
         var creneauxBen = results[3].data || [];
+        // Ordre des créneaux : la base n'en garantit AUCUN sans « order by » (une ligne modifiée, par exemple
+        // un changement du nombre de places, peut revenir en dernier). On trie donc par identifiant, qui suit
+        // l'ordre chronologique dans lequel les créneaux ont été créés.
+        creneauxBen = creneauxBen.slice().sort(function(a, b) { return (a.id || 0) - (b.id || 0); });
         var benevolesAll = results[4].data || [];
         if (!connecte) {
             benevolesAll = developperComptes(benevolesAll, function(l) {
@@ -2064,7 +2068,7 @@ async function initApp() {
 function prefetchAllPages() {
     // Attendre 1 seconde après le rendu pour ne pas concurrencer le contenu visible
     setTimeout(function() {
-        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=5', 'app.supabase.js?v=10'];
+        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=5', 'app.supabase.js?v=11'];
         var current = location.pathname.split('/').pop() || 'index.html';
         pages.forEach(function(page) {
             if (page === current) return;
