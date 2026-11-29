@@ -607,6 +607,33 @@ async function fetchAllData() {
 }
 
 /**
+ * Position chronologique d'un créneau d'après son libellé (ex. « Samedi 21h30-3h », « Dimanche 10h-12h30 »).
+ * @param {string} libelle - Libellé du créneau
+ * @returns {number} jour * 10000 + minutes de début (samedi = 0, dimanche = 1) ; 99999999 si le libellé n'est pas reconnu
+ *   (il passe alors en fin de liste, sans casser le tri)
+ */
+function positionCreneau(libelle) {
+    var texte = String(libelle || '').toLowerCase();
+    var jour = texte.indexOf('samedi') > -1 ? 0 : (texte.indexOf('dimanche') > -1 ? 1 : -1);
+    var heure = texte.match(/(\d{1,2})\s*h\s*(\d{2})?/);
+    if (jour < 0 || !heure) return 99999999;
+    return jour * 10000 + parseInt(heure[1], 10) * 60 + (heure[2] ? parseInt(heure[2], 10) : 0);
+}
+
+/**
+ * Trie des créneaux dans l'ordre chronologique (jour, puis heure de début), puis par identifiant en cas d'égalité.
+ * Pourquoi : la base ne garantit aucun ordre (une ligne modifiée revient en dernier), et un créneau ajouté plus tard
+ * reçoit un identifiant plus grand sans être plus tardif dans le week-end.
+ * @param {Array<{creneau: string, id?: number}>} creneaux
+ * @returns {Array} Nouvelle liste triée (l'originale n'est pas modifiée)
+ */
+function trierCreneaux(creneaux) {
+    return (creneaux || []).slice().sort(function(a, b) {
+        return (positionCreneau(a.creneau) - positionCreneau(b.creneau)) || ((a.id || 0) - (b.id || 0));
+    });
+}
+
+/**
  * Transforme des lignes de comptage ({ ..., inscrits: n }) en n lignes SANS NOM, pour que le calcul des places
  * restantes (qui compte des lignes) fonctionne à l'identique pour un visiteur.
  * @param {Array} lignes - Lignes de comptage renvoyées par une vue « *_comptes »
@@ -707,10 +734,9 @@ async function _fetchAllDataImpl() {
         // ── Calcul places restantes pour les créneaux bénévoles ──
         // (équivalent de getPostesBenevoles() dans l'ancien code.gs)
         var creneauxBen = results[3].data || [];
-        // Ordre des créneaux : la base n'en garantit AUCUN sans « order by » (une ligne modifiée, par exemple
-        // un changement du nombre de places, peut revenir en dernier). On trie donc par identifiant, qui suit
-        // l'ordre chronologique dans lequel les créneaux ont été créés.
-        creneauxBen = creneauxBen.slice().sort(function(a, b) { return (a.id || 0) - (b.id || 0); });
+        // Ordre chronologique (jour puis heure de début) : la base ne garantit aucun ordre (une ligne modifiée,
+        // par exemple un changement du nombre de places, peut revenir en dernier).
+        creneauxBen = trierCreneaux(creneauxBen);
         var benevolesAll = results[4].data || [];
         if (!connecte) {
             benevolesAll = developperComptes(benevolesAll, function(l) {
@@ -2068,7 +2094,7 @@ async function initApp() {
 function prefetchAllPages() {
     // Attendre 1 seconde après le rendu pour ne pas concurrencer le contenu visible
     setTimeout(function() {
-        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=5', 'app.supabase.js?v=11'];
+        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=5', 'app.supabase.js?v=12'];
         var current = location.pathname.split('/').pop() || 'index.html';
         pages.forEach(function(page) {
             if (page === current) return;
