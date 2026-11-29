@@ -698,7 +698,14 @@ async function chargerViaDonneesPage(connecte) {
             }
         }
         if (!r.ok) return null;   // fonction absente (migration pas encore appliquée) ou erreur serveur
-        return resultatsDepuisDonneesPage(await r.json(), connecte);
+        var donnees = await r.json();
+        var resultats = resultatsDepuisDonneesPage(donnees, connecte);
+        // Rôle reçu avec les données : évite la requête séparée de fetchRole (une étape de moins). Mémorisé avec l'e-mail
+        // pour qu'il ne puisse servir qu'au même compte ; ne sert qu'à choisir l'affichage (les droits sont décidés par la base).
+        if (resultats && connecte && currentUser && currentUser.email && typeof donnees.role === 'string' && donnees.role) {
+            _roleDonneesPage = { email: currentUser.email, role: donnees.role };
+        }
+        return resultats;
     } catch (e) {
         return null;
     }
@@ -934,6 +941,7 @@ var _configCacheClient = null;
 // Cache fetchAllData en mémoire : évite le double-fetch (loadTheme + onPageInit)
 var _allDataCache = null;
 var _allDataCachePromise = null;
+var _roleDonneesPage = null;   // { email, role } reçu avec get_donnees_page ; lu une seule fois par fetchRole
 var _generationCache = 0;   // incrémentée à chaque invalidation : un chargement lancé avant ne doit pas écraser le cache d'après
 
 /**
@@ -943,6 +951,7 @@ var _generationCache = 0;   // incrémentée à chaque invalidation : un chargem
  */
 function invalidateCache() {
     _generationCache++;
+    _roleDonneesPage = null;
     _allDataCache = null;
     _allDataCachePromise = null;
     _configCacheClient = null;
@@ -1294,6 +1303,17 @@ window.confirmPresenceModal = async function() {
  */
 async function fetchRole() {
     if (!currentUser || !currentUser.email) return 'joueur';
+    // Le chargement des données est déjà en route (lancé avant la vérification de session) : on l'attend, il porte le rôle.
+    // Aucune attente de plus : la page attend de toute façon ces données.
+    if (_allDataCachePromise) { try { await _allDataCachePromise; } catch (e) { /* sans effet : on retombe sur la requête séparée */ } }
+    // Rôle déjà reçu avec les données de la page (get_donnees_page) pour CE compte : pas de requête de plus.
+    // Lu une seule fois : un appel ultérieur (après un changement de rôle, par exemple) relit la base.
+    if (_roleDonneesPage && _roleDonneesPage.email === currentUser.email) {
+        currentRole = _roleDonneesPage.role;
+        _roleDonneesPage = null;
+        return currentRole;
+    }
+    _roleDonneesPage = null;
     try {
         // Corrigé : utilise la table 'profiles' (et non 'roles') conformément au schéma Supabase
         var { data, error } = await supabase
@@ -2151,7 +2171,7 @@ async function initApp() {
 function prefetchAllPages() {
     // Attendre 1 seconde après le rendu pour ne pas concurrencer le contenu visible
     setTimeout(function() {
-        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=5', 'app.supabase.js?v=13'];
+        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=5', 'app.supabase.js?v=14'];
         var current = location.pathname.split('/').pop() || 'index.html';
         pages.forEach(function(page) {
             if (page === current) return;
