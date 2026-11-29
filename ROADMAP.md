@@ -259,8 +259,10 @@ Avant l'ouverture des inscriptions, vérifier :
 - [ ] **Droits admin sur les inscriptions des autres utilisateurs** : pouvoir les modifier, les **changer de table**, les **ajouter « à la volée »** (la migration 008 garde l'exception admin sur les insertions, mais il n'y a pas encore d'écran). Plus généralement, un ensemble de règles de gestion de la version précédente manquait : refaire une passe complète pour les lister (voir aussi la section 2.8 « Outillage admin pour gestion in-event »)
 
 **E-mails**
-- [ ] **MailerSend** : le compte est en pause (plan gratuit dépassé ou vérification) ; réactiver **avant le 23/01/2027** (recette) ; DNS déjà vérifié (1 domaine)
-- [ ] À la réactivation : `emailsActifs: true` dans `edition.js` (puis `edition.js?v=N`), tester confirmation, récap et rappel
+- [x] **MailerSend** réactivé le 29/11/2026 ; nouveau jeton « Token2027 » (droit d'envoi seulement), `MAILERSEND_API_KEY` mise à jour dans Cloudflare ; récap reçu et vérifié
+- [ ] **Renouveler le jeton MailerSend avant le 01/07/2027** (date d'expiration choisie) : procédure dans `README.md`, section « Maintenance à prévoir »
+- [x] `emailsActifs: true` dans `edition.js` ; migration 014 appliquée (l'envoi depuis la base échouait à cause d'un corps en texte pour `net.http_post`)
+- [ ] Tester les e-mails de confirmation d'inscription aux tables, de promotion et d'annulation, une fois les inscriptions aux tables ouvertes
 
 **Données et nettoyage**
 - [ ] Nettoyage de `purge_tmp` (`migrations/011_purge_nominatif_2026_nettoyage.sql`) après quelques jours de surveillance

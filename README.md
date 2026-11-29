@@ -87,11 +87,12 @@ Les tests automatisés couvrent le Worker d'e-mails (échappement HTML, authenti
 - mettre à jour les dates, le lieu et les liens (Facebook, HelloAsso) dans **`edition.js`** et dans le bloc `EDITION` de `worker-email.js` (puis `node --test "tests/*.test.js"`), et les valeurs de la table `config` ; marche à suivre dans `docs/EDITION_2027_A_FAIRE.md` ;
 - **renouveler le secret du webhook** (`WEBHOOK_SECRET`, côté Cloudflare et côté Supabase) et noter la date ;
 - **purger ou archiver les données de l'édition précédente** (inscriptions, présences, bénévoles, repas, accompagnants, copie dans `audit_log`) : ce sont des données personnelles ;
-- vérifier la clé `MAILERSEND_API_KEY` et le statut DNS du domaine d'envoi dans MailerSend ;
+- **renouveler le jeton MailerSend avant son expiration : le jeton actuel (« Token2027 », droit d'envoi seulement) expire le 01/07/2027.** Sans renouvellement, plus aucun e-mail d'inscription ne part (le Worker reçoit « 401 Unauthenticated » de MailerSend, et le site affiche quand même « envoyé »). Marche à suivre : MailerSend → API tokens → créer un jeton « Sending access » avec le domaine du site et une nouvelle date d'expiration → Cloudflare → Worker `melusine-email` → Settings → Variables and Secrets → remplacer la valeur de `MAILERSEND_API_KEY` → Deploy → tester avec « Recevoir par email le détail de mes inscriptions » ; ne jamais écrire le jeton dans un fichier ni une conversation ;
+- vérifier le statut DNS du domaine d'envoi dans MailerSend ;
 - vérifier le renouvellement du nom de domaine et que le projet Supabase n'est pas en pause (le Worker de maintien en éveil doit tourner) ;
 - ne réactiver le bouton « Envoyer les rappels J-3 » de `admin.html` qu'après la purge, car il écrit à toutes les personnes présentes.
 
-**En cours de saison** : surveiller l'onglet Activity de MailerSend (erreur 401 = clé API invalide ; 422 = problème DNS du domaine d'envoi). Le projet n'a aucune dépendance logicielle locale à mettre à jour.
+**En cours de saison** : surveiller l'onglet Activity de MailerSend (erreur 401 = clé API invalide ou expirée ; 422 = problème DNS du domaine d'envoi). Pour savoir pourquoi un e-mail ne part pas : Supabase → Logs → Postgres Logs, texte « Erreur envoi email » (la base n'a pas pu appeler le Worker), puis Cloudflare → Worker `melusine-email` → Observability, texte « MailerSend error » (MailerSend a refusé l'envoi). Le site affiche « envoyé » dans les deux cas : seul un journal le dit. Le projet n'a aucune dépendance logicielle locale à mettre à jour.
 
 ## Sécurité
 

@@ -38,3 +38,7 @@ Pour chaque modèle :
 - Le nom d'expéditeur (« Sous l'oeil de Melusine », sans accents) se règle dans **SMTP Settings** → *Sender name*. Il peut être mis avec accents : « Sous l'Œil de Mélusine ».
 - Si le SMTP change (autre fournisseur) ou si le projet Supabase est recréé, **refaire cette procédure** : les modèles sont stockés dans Supabase, pas dans le site.
 - Le mot de passe du SMTP expire ou change selon le fournisseur : si les e-mails de compte cessent d'arriver, c'est le premier point à contrôler (Authentication → Emails → SMTP Settings).
+
+## Charte et régénération (29/11/2026)
+
+Les six modèles reprennent la charte des e-mails du site (bandeau clair avec le logo de La Guilde, carte crème, liseré orange ; mêmes couleurs que `worker-email.js`). Ils sont **fabriqués par `tools/faire-emails-compte.js`** : pour changer le visuel ou un texte, modifier ce script puis lancer `node tools/faire-emails-compte.js`, et recoller les fichiers obtenus dans Supabase. Le logo est servi par le site (`https://sousloeildemelusine.fr/img/logo-email.png`, déjà publié) : sans lui, les e-mails affichent une image cassée. Le rendu a été contrôlé dans Chrome ; **Gmail, Outlook et Apple Mail ne sont pas testés** : un envoi réel (compte de test, puis « Mot de passe oublié ») est nécessaire.
