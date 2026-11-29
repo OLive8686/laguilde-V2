@@ -2,13 +2,13 @@
 // faire-logo-email.js — Fabrique le logo PNG utilisé dans les e-mails (img/logo-email.png)
 // =============================================================================
 // Rôle : les e-mails ne peuvent pas utiliser le WebP du site (Outlook l'affiche mal), il leur faut un PNG.
-// On part de la version « mode sombre » du logo (bordeaux éclairci, fond transparent) parce que le logo est
-// posé sur le bandeau SOMBRE de l'e-mail. Taille : 144 x 136 px, affiché à 72 x 68 px (double densité pour
+// On part de la version normale du logo (fond transparent) parce que le logo est
+// posé sur le bandeau CLAIR de l'e-mail. Taille : 144 x 136 px, affiché à 72 x 68 px (double densité pour
 // les écrans nets). À relancer si le logo change.
 //
 // Aucune dépendance : le script pilote Chrome ou Edge (déjà installé) avec Node 22 ou plus.
 // Usage :   node tools/faire-logo-email.js [<logo>] [<fichier de sortie>]
-// Défauts : node tools/faire-logo-email.js img/logo-guilde-sombre-256.webp img/logo-email.png
+// Défauts : node tools/faire-logo-email.js img/logo-guilde-256.webp img/logo-email.png
 // =============================================================================
 
 const { spawn } = require('node:child_process');
@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 
-const [, , logo = 'img/logo-guilde-sombre-256.webp', sortie = 'img/logo-email.png'] = process.argv;
+const [, , logo = 'img/logo-guilde-256.webp', sortie = 'img/logo-email.png'] = process.argv;
 const LARGEUR = 144;
 const HAUTEUR = 136;
 

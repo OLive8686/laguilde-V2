@@ -61,9 +61,9 @@ const DEFAULT_COLORS = {
   cardBg:   '#fbf3ec',   // Fond de la carte (--bg clair, crème)
   box:      '#f3e3d6',   // Encadré des champs, un cran plus foncé que la carte (--surface clair)
   border:   '#c9b3a5',   // Filets (--border clair)
-  band:     '#1d2b32',   // Bandeau d'en-tête sombre, derrière le logo (--surface sombre)
-  bandText: '#f3e3d6',   // Titre dans le bandeau (--text sombre)
-  bandSub:  '#daac88',   // Sous-titre dans le bandeau (--text-2 sombre)
+  band:     '#f3e3d6',   // Bandeau d'en-tête clair, derrière le logo (--surface clair)
+  bandText: '#1d2b32',   // Titre dans le bandeau (--text clair)
+  bandSub:  '#36545f',   // Sous-titre dans le bandeau (--text-2 clair)
   fill:     '#e47557',   // Liseré orange sous le bandeau (--accent sombre) : décoratif, jamais du texte
   accent:   '#7e3f37',   // Accent en TEXTE et liens (--accent-text clair)
   text:     '#1d2b32',   // Texte principal (--text clair)
@@ -73,7 +73,7 @@ const DEFAULT_COLORS = {
   error:    '#85352c',   // Rouge brique (--danger clair)
 };
 
-// Logo de La Guilde (PNG, version pour fond sombre) : fabriqué par tools/faire-logo-email.js, publié avec le site.
+// Logo de La Guilde (PNG, version normale, pour fond clair) : fabriqué par tools/faire-logo-email.js, publié avec le site.
 // Il n'apparaît dans les e-mails qu'une fois le site publié avec ce fichier.
 const LOGO_EMAIL_URL = 'https://sousloeildemelusine.fr/img/logo-email.png';
 
@@ -253,7 +253,7 @@ function escapeHtml(value) {
 // =============================================================================
 
 /**
- * Construit le HTML complet d'un email avec la charte 2027 (carte crème sur fond clair, bandeau sombre avec le logo).
+ * Construit le HTML complet d'un email avec la charte 2027 (carte crème sur fond clair, bandeau clair avec le logo).
  * Structure : bandeau "Sous l'Œil de Mélusine" + encadré titre/champs + paragraphe + pied + lien du site.
  *
  * @param {Object} options
@@ -292,7 +292,7 @@ function buildEmailHtml(options) {
     + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${c.bg}" style="background:${c.bg}"><tr>`
     + `<td align="center" style="padding:24px 12px">`
     + `<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="${c.cardBg}" style="width:100%;max-width:600px;background:${c.cardBg};border:1px solid ${c.border};border-radius:12px">`
-    // Bandeau sombre : logo + nom de la convention
+    // Bandeau clair : logo + nom de la convention
     + `<tr><td bgcolor="${c.band}" style="background:${c.band};padding:20px 24px;border-radius:12px 12px 0 0">`
     + `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>`
     + `<td valign="middle" style="padding-right:16px"><img src="${LOGO_EMAIL_URL}" width="72" height="68" alt="La Guilde — Poitiers" style="display:block;border:0;width:72px;height:68px"></td>`
