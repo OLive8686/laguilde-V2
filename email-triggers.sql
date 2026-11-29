@@ -110,7 +110,7 @@ BEGIN
       'type', email_type,
       'to',   recipient,
       'data', payload
-    )::text
+    )   -- JSONB (pas ::text : pg_net refuse un corps en texte, voir migration 014)
   );
 
 EXCEPTION WHEN OTHERS THEN
