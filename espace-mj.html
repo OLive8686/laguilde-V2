@@ -102,7 +102,7 @@
     <!-- Propositions pas encore ouvertes (EDITION.ouvertures.propositionsTables dans edition.js) -->
     <section class="section section-dark" id="mjBientot" style="display:none">
         <div class="section-inner" style="text-align:center">
-            <div class="section-header"><p class="section-label">Espace MJ</p><h2 class="section-title">Proposer une table</h2><div class="section-sep"></div></div>
+            <div class="section-header"><p class="section-label">Espace MJ</p><h1 class="section-title">Proposer une table</h1><div class="section-sep"></div></div>
             <p style="color:var(--text-light);font-size:17px">Les propositions de tables ouvriront bientôt.</p>
         </div>
     </section>
@@ -129,7 +129,7 @@
                         <input type="text" id="mjJeu" class="mj-input" placeholder="Ex: Donjons &amp; Dragons : La Malédiction de Strahd" maxlength="100">
                     </div>
                     <div class="mj-form-group">
-                        <label class="mj-label">Votre pseudo</label>
+                        <label class="mj-label" for="mjNom">Votre pseudo</label>
                         <input type="text" id="mjNom" class="mj-input" readonly style="opacity:0.7;cursor:not-allowed">
                     </div>
                     <div class="mj-form-group">
@@ -137,17 +137,17 @@
                         <input type="text" id="mjSysteme" class="mj-input" placeholder="Ex: D&D 5e, Cthulhu, Fate...">
                     </div>
                     <div class="mj-form-group">
-                        <label class="mj-label">Créneau souhaité *</label>
+                        <label class="mj-label" for="mjCreneau">Créneau souhaité *</label>
                         <select id="mjCreneau" class="mj-input">
                             <option value="">Chargement des créneaux...</option>
                         </select>
                     </div>
                     <div class="mj-form-group">
-                        <label class="mj-label">Nombre total de places * (1-5)</label>
+                        <label class="mj-label" for="mjPlaces">Nombre total de places * (1-5)</label>
                         <input type="number" id="mjPlaces" class="mj-input" min="1" max="5" value="5" onchange="updatePlacesWeb()">
                     </div>
                     <div class="mj-form-group">
-                        <label class="mj-label">Dont places en ligne *</label>
+                        <label class="mj-label" for="mjPlacesWeb">Dont places en ligne *</label>
                         <input type="number" id="mjPlacesWeb" class="mj-input" min="0" max="5" value="3">
                         <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Les places restantes seront réservées pour l'inscription sur place le jour J.</p>
                     </div>
