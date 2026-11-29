@@ -186,6 +186,9 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
 AS $$
+DECLARE
+  v_motif   text;
+  v_donnees jsonb;
 BEGIN
   -- ── Nouvelle inscription (INSERT) ──
   IF TG_OP = 'INSERT' THEN
@@ -217,17 +220,27 @@ BEGIN
         )
       );
 
-    -- Cas 2 : annulation (statut → 'annulé')
+    -- Cas 2 : annulation (statut → 'annulé'). Le gabarit dépend du MOTIF posé par la fonction qui annule :
+    --   (aucun)             : la personne a annulé elle-même                     → 'annulation'
+    --   table_mj            : le maître du jeu a annulé sa table                 → 'table_annulee' (par = 'mj')
+    --   table_organisation  : l'organisation a annulé la table                   → 'table_annulee' (par = 'organisation')
+    --   organisation        : l'organisation a annulé cette inscription seule    → 'annulation_organisation'
     ELSIF NEW.statut = 'annulé' AND OLD.statut IN ('inscrit', 'attente') THEN
-      PERFORM send_email_via_worker(
-        'annulation',
-        NEW.email,
-        jsonb_build_object(
-          'nom',     COALESCE(NEW.nom, NEW.email),
-          'jeu',     COALESCE(NEW.jeu, 'Table inconnue'),
-          'creneau', COALESCE(NEW.creneau, 'Créneau non précisé')
-        )
+      v_motif := coalesce(current_setting('melusine.annulation_motif', true), '');
+      v_donnees := jsonb_build_object(
+        'nom',     COALESCE(NEW.nom, NEW.email),
+        'jeu',     COALESCE(NEW.jeu, 'Table inconnue'),
+        'creneau', COALESCE(NEW.creneau, 'Créneau non précisé')
       );
+      IF v_motif = 'table_mj' THEN
+        PERFORM send_email_via_worker('table_annulee', NEW.email, v_donnees || jsonb_build_object('par', 'mj'));
+      ELSIF v_motif = 'table_organisation' THEN
+        PERFORM send_email_via_worker('table_annulee', NEW.email, v_donnees || jsonb_build_object('par', 'organisation'));
+      ELSIF v_motif = 'organisation' THEN
+        PERFORM send_email_via_worker('annulation_organisation', NEW.email, v_donnees);
+      ELSE
+        PERFORM send_email_via_worker('annulation', NEW.email, v_donnees);
+      END IF;
     END IF;
   END IF;
 

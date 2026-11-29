@@ -34,7 +34,9 @@
 // TYPES D'E-MAILS SUPPORTÉS (ALLOWED_EMAIL_TYPES) :
 //   - confirmation          : inscription confirmée ou liste d'attente
 //   - promotion             : promotion depuis la liste d'attente
-//   - annulation            : inscription annulée
+//   - annulation            : inscription annulée par la personne elle-même
+//   - table_annulee         : la TABLE a été annulée (par son maître du jeu ou par l'organisation) : inscription annulée d'office
+//   - annulation_organisation : inscription annulée par l'organisation (pas par la personne)
 //   - accompagnant_supprime : accompagnant supprimé (+ inscriptions annulées)
 //   - table_validee         : proposition de table MJ validée par l'admin
 //   - table_refusee         : proposition de table MJ refusée par l'admin
@@ -83,6 +85,8 @@ const ALLOWED_EMAIL_TYPES = [
   'confirmation',
   'promotion',
   'annulation',
+  'table_annulee',
+  'annulation_organisation',
   'accompagnant_supprime',
   'table_validee',
   'table_refusee',
@@ -94,6 +98,9 @@ const ALLOWED_EMAIL_TYPES = [
 
 // ── URL du site (pour les liens dans les emails) ──
 const SITE_URL = 'https://sousloeildemelusine.fr/';
+
+// Adresse de contact de l'association (publique : elle figure sur la page Confidentialité du site)
+const CONTACT_ASSOCIATION = 'la-guilde@foyerduporteau.fr';
 
 // =============================================================================
 // VALEURS ANNUELLES — le SEUL bloc à modifier chaque année dans ce fichier
@@ -522,6 +529,59 @@ function buildAnnulationEmail(data) {
 }
 
 /**
+ * Génère l'e-mail « votre TABLE a été annulée » : la personne n'y est pour rien, son inscription est annulée d'office.
+ * Envoyé quand un MJ annule sa table, ou quand l'organisation annule une table.
+ * @param {Object} data - { nom, jeu, creneau, par ("mj" ou "organisation") }
+ * @returns {Object} { subject, html }
+ */
+function buildTableAnnuleeEmail(data) {
+  const { jeu, creneau, par } = data;
+  const qui = par === 'mj'
+    ? 'Le maître du jeu de cette table l\'a annulée.'
+    : 'L\'équipe organisatrice a annulé cette table.';
+
+  return {
+    subject: `❌ Table annulée — ${jeu}`,
+    html: buildEmailHtml({
+      titreBloc: 'Cette table a été annulée',
+      couleurTitre: DEFAULT_COLORS.error,
+      champs: [
+        { label: 'Table',   valeur: jeu },
+        { label: 'Créneau', valeur: creneau },
+      ],
+      paragraphe: qui + ' <strong>Votre inscription est donc annulée automatiquement</strong> : ce n\'est pas de votre fait, et vous n\'avez rien à faire.'
+        + `<br><br>Vous pouvez choisir une autre table sur le <a href="${SITE_URL}programme.html" style="color:${DEFAULT_COLORS.accent}">programme</a>.`,
+      pied: 'Désolé pour ce changement, et à bientôt aux tables ! 🎲',
+    }),
+  };
+}
+
+/**
+ * Génère l'e-mail « votre INSCRIPTION a été annulée par l'organisation » (et non par la personne).
+ * @param {Object} data - { nom, jeu, creneau }
+ * @returns {Object} { subject, html }
+ */
+function buildAnnulationOrganisationEmail(data) {
+  const { jeu, creneau } = data;
+
+  return {
+    subject: `❌ Inscription annulée par l'organisation — ${jeu}`,
+    html: buildEmailHtml({
+      titreBloc: 'Votre inscription a été annulée par l\'organisation',
+      couleurTitre: DEFAULT_COLORS.error,
+      champs: [
+        { label: 'Table',   valeur: jeu },
+        { label: 'Créneau', valeur: creneau },
+      ],
+      paragraphe: 'L\'équipe organisatrice a annulé votre inscription à cette table : <strong>ce n\'est pas vous qui l\'avez annulée</strong>.'
+        + ` Si vous pensez qu'il s'agit d'une erreur, contactez-nous à <a href="mailto:${CONTACT_ASSOCIATION}" style="color:${DEFAULT_COLORS.accent}">${CONTACT_ASSOCIATION}</a>.`
+        + `<br><br>Selon les places disponibles, vous pouvez aussi vous inscrire à une autre table depuis le <a href="${SITE_URL}programme.html" style="color:${DEFAULT_COLORS.accent}">programme</a>.`,
+      pied: '',
+    }),
+  };
+}
+
+/**
  * Génère l'email de suppression d'un accompagnant.
  * @param {Object} data - { nomAccompagnant, nbAnnulees }
  * @returns {Object} { subject, html }
@@ -877,6 +937,8 @@ function buildEmail(type, data) {
     case 'confirmation':          return buildConfirmationEmail(data);
     case 'promotion':             return buildPromotionEmail(data);
     case 'annulation':            return buildAnnulationEmail(data);
+    case 'table_annulee':         return buildTableAnnuleeEmail(data);
+    case 'annulation_organisation': return buildAnnulationOrganisationEmail(data);
     case 'accompagnant_supprime': return buildAccompagnantSupprimeEmail(data);
     case 'table_validee':         return buildTableValideeEmail(data);
     case 'table_refusee':         return buildTableRefuseeEmail(data);
@@ -943,6 +1005,13 @@ function validateRequest(body) {
     case 'annulation':
       if (!data.jeu || !data.creneau) {
         return 'Données manquantes pour annulation : jeu, creneau requis.';
+      }
+      break;
+
+    case 'table_annulee':
+    case 'annulation_organisation':
+      if (!data.jeu || !data.creneau) {
+        return 'Données manquantes pour ' + body.type + ' : jeu, creneau requis.';
       }
       break;
 

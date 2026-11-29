@@ -94,6 +94,8 @@ function hostileData() {
     confirmation_attente:  { nom: SCRIPT, jeu: IMG, creneau: QUOTES, statut: 'attente' },
     promotion:             { nom: SCRIPT, jeu: IMG, creneau: QUOTES },
     annulation:            { nom: SCRIPT, jeu: IMG, creneau: QUOTES },
+    table_annulee:         { nom: SCRIPT, jeu: IMG, creneau: QUOTES, par: 'mj' },
+    annulation_organisation: { nom: SCRIPT, jeu: IMG, creneau: QUOTES },
     accompagnant_supprime: { nomAccompagnant: SCRIPT, nbAnnulees: 2 },
     table_validee:         { jeu: SCRIPT, creneau: IMG },
     table_refusee:         { jeu: SCRIPT, creneau: IMG },
