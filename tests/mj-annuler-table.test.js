@@ -126,3 +126,8 @@ test('Mes inscriptions : intitulés précis des sections', () => {
   assert.match(pageInscriptions, /Mes cr&eacute;neaux b&eacute;n&eacute;voles/);
   assert.match(pageInscriptions, /Mon inscription au repas du soir/);
 });
+
+test('Mes inscriptions : les tables de MJ s\'affichent dès que le compte en a, même avec le rôle « joueur »', () => {
+  assert.match(pageInscriptions, /var aDesTables = !!\(allData && allData\.mes_propositions && allData\.mes_propositions\.length > 0\);/);
+  assert.match(pageInscriptions, /if \(role === 'mj' \|\| role === 'admin' \|\| aDesTables\) \{\s+loadMesPropositionsMj\(allData\);/);
+});

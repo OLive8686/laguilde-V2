@@ -399,7 +399,11 @@ function updateDashboardView(allData) {
         loadAccompagnants(allData);
         loadMesBenevoles(allData);
         loadMesRepas(allData);
-        if (role === 'mj' || role === 'admin') {
+        // Les tables de MJ s'affichent dès que le compte EN A, quel que soit son rôle dans profiles : un compte dont le rôle
+        // est « joueur » mais qui possède une table (rôle modifié depuis, table créée par un admin…) doit pouvoir l'annuler.
+        // Sans données déjà chargées, la requête de secours ne se fait que pour un MJ ou un admin (pas de requête inutile).
+        var aDesTables = !!(allData && allData.mes_propositions && allData.mes_propositions.length > 0);
+        if (role === 'mj' || role === 'admin' || aDesTables) {
             loadMesPropositionsMj(allData);
         }
     }
