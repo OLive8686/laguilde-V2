@@ -27,6 +27,7 @@ Toutes les migrations se lancent à la main dans **Supabase → SQL Editor** (un
 | 018 | Gestion en direct par les admins (inscrire, déplacer, annuler, modifier une table) + adresses `@sans-compte.invalid` ignorées | oui | `tests/018_*` (8/8) |
 | 019 | E-mails d'annulation explicites (table annulée / annulée par l'organisation) | oui — **Worker déployé avant** | `tests/019_*` |
 | 020 | Durcissement : `search_path` figé sur 13 fonctions SECURITY DEFINER (dont le déclencheur d'e-mails redéfini par la 019) | **non** (préparée, optionnelle) | `tests/020_*` |
+| 021 | Défense en profondeur : retire à `anon` (visiteur) INSERT/UPDATE/DELETE sur les 12 tables ; la RLS reste en place | **non** (préparée) | `tests/021_*` (aucune ligne attendue) |
 
 ## Règles à retenir
 - **Une migration par sujet, avec retour arrière**, jamais de SQL lancé « à l'arrière » sans fichier.
