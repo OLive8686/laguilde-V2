@@ -1,0 +1,108 @@
+// =============================================================================
+// Tests : un MJ peut annuler sa table (migration 017 + bouton de l'Espace MJ)
+// =============================================================================
+// Statiques (migration) + exécution de la vraie fonction annulerMaTable de espace-mj.html avec un faux navigateur.
+// Lancer :   node --test "tests/*.test.js"
+// =============================================================================
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const lire = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
+const sql = lire('migrations/017_mj_annuler_ma_table.sql').split('\n').filter((l) => !l.trim().startsWith('--')).join('\n');
+const page = lire('espace-mj.html');
+
+// ── SQL ─────────────────────────────────────────────────────────────────────────
+test('017 : la fonction vérifie l\'identité (jeton) et le droit sur CETTE table, avec search_path figé', () => {
+  assert.match(sql, /SECURITY DEFINER/);
+  assert.match(sql, /SET search_path = public, pg_temp/);
+  assert.match(sql, /auth\.jwt\(\) ->> 'email'/);
+  assert.match(sql, /lower\(trim\(coalesce\(v_table\.email_mj, ''\)\)\) = v_email OR public\.is_admin\(\)/);
+  assert.match(sql, /RETURN jsonb_build_object\('error', 'Table introuvable, ou vous n''en êtes pas le MJ'\)/, 'message identique : table absente ou pas la sienne');
+  assert.doesNotMatch(sql, /\bEXECUTE\s+format\b|EXECUTE '/i, 'aucun SQL dynamique');
+});
+
+test('017 : droits d\'exécution réservés aux comptes connectés', () => {
+  assert.match(sql, /REVOKE ALL ON FUNCTION public\.mj_annuler_ma_table\(text\) FROM PUBLIC, anon;/);
+  assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.mj_annuler_ma_table\(text\) TO authenticated;/);
+});
+
+test('017 : la liste d\'attente est annulée AVANT les inscrits, puis la table est retirée ; le nombre de places n\'est pas touché', () => {
+  const iAttente = sql.indexOf("statut = 'attente';");
+  const iInscrit = sql.indexOf("statut = 'inscrit';");
+  const iDelete = sql.indexOf('DELETE FROM public.programme');
+  assert.ok(iAttente > -1 && iInscrit > iAttente && iDelete > iInscrit);
+  assert.doesNotMatch(sql, /places/i);
+});
+
+test('017 : retour arrière = suppression de la fonction', () => {
+  assert.match(lire('migrations/rollback/017_mj_annuler_ma_table_rollback.sql'), /DROP FUNCTION IF EXISTS public\.mj_annuler_ma_table\(text\);/);
+});
+
+// ── Page ────────────────────────────────────────────────────────────────────────
+function preparer(options) {
+  const debut = page.indexOf('async function annulerMaTable(bouton)');
+  const fin = page.indexOf('window.annulerMaTable = annulerMaTable;');
+  assert.ok(debut > -1 && fin > debut);
+  const journal = { toasts: [], questions: [], appels: [], recharge: 0, invalide: 0 };
+  const attributs = options.attributs;
+  const bouton = { disabled: false, textContent: 'Annuler la table', getAttribute: (n) => attributs[n] };
+  const bac = {
+    APP: {
+      currentUser: { email: 'mj@exemple.org' },
+      supabase: {
+        from: () => { const c = { select: () => c, eq: () => c, then: (r) => r({ data: options.inscrits, error: null }) }; return c; },
+        rpc: async (nom, params) => { journal.appels.push([nom, params]); return options.rpc; },
+      },
+    },
+    window: { confirm: (q) => { journal.questions.push(q); return options.confirme; }, invalidateCache: () => { journal.invalide++; } },
+    invalidateCache: () => { journal.invalide++; },
+    toast: (m, t) => journal.toasts.push([t, m]),
+    loadMesPropositions: async () => { journal.recharge++; },
+  };
+  vm.createContext(bac);
+  vm.runInContext(page.slice(debut, fin) + '\nthis.annuler = annulerMaTable;', bac);
+  return { bac, bouton, journal };
+}
+const validee = { 'data-id': '12', 'data-jeu': 'Cthulhu', 'data-creneau': 'Samedi 10h', 'data-statut': 'validé' };
+
+test('table validée avec 3 joueurs : la confirmation annonce le nombre, puis l\'annulation passe par la fonction SQL', async () => {
+  const { bac, bouton, journal } = preparer({ attributs: validee, confirme: true, inscrits: [{ jeu: 'Cthulhu', creneau: 'Samedi 10h', statut: 'inscrit' }, { jeu: 'Cthulhu', creneau: 'Samedi 10h', statut: 'inscrit' }, { jeu: 'Cthulhu', creneau: 'Samedi 10h', statut: 'attente' }, { jeu: 'Cthulhu', creneau: 'Samedi 10h', statut: 'annulé' }], rpc: { data: { ok: true, inscrits_annules: 2, attente_annules: 1 }, error: null } });
+  await bac.annuler(bouton);
+  assert.match(journal.questions[0], /3 joueur\(s\)/, 'les annulés ne comptent pas');
+  assert.match(journal.questions[0], /définitive/);
+  assert.equal(JSON.stringify(journal.appels), JSON.stringify([['mj_annuler_ma_table', { p_id: '12' }]]));
+  assert.equal(journal.recharge, 1);
+  assert.ok(journal.invalide >= 1, 'le cache est invalidé');
+  assert.equal(journal.toasts[0][0], 'success');
+});
+
+test('confirmation refusée : aucun appel', async () => {
+  const { bac, bouton, journal } = preparer({ attributs: validee, confirme: false, inscrits: [], rpc: { data: { ok: true }, error: null } });
+  await bac.annuler(bouton);
+  assert.equal(journal.appels.length, 0);
+});
+
+test('proposition en attente : « retirer », pas de nombre de joueurs demandé', async () => {
+  const { bac, bouton, journal } = preparer({ attributs: Object.assign({}, validee, { 'data-statut': 'en_attente' }), confirme: true, inscrits: [], rpc: { data: { ok: true, inscrits_annules: 0, attente_annules: 0 }, error: null } });
+  await bac.annuler(bouton);
+  assert.match(journal.questions[0], /Retirer votre proposition/);
+  assert.equal(journal.appels.length, 1);
+});
+
+test('refus de la base : message d\'erreur, bouton réactivé, rien n\'est rechargé', async () => {
+  const { bac, bouton, journal } = preparer({ attributs: validee, confirme: true, inscrits: [], rpc: { data: { error: 'Table introuvable, ou vous n\'en êtes pas le MJ' }, error: null } });
+  await bac.annuler(bouton);
+  assert.equal(journal.toasts[0][0], 'error');
+  assert.equal(bouton.disabled, false);
+  assert.equal(bouton.textContent, 'Annuler la table');
+  assert.equal(journal.recharge, 0);
+});
+
+test('le bouton lit ses valeurs dans des attributs data-* échappés, pas dans du JavaScript en ligne', () => {
+  assert.match(page, /data-id="\$\{escHtml\(String\(p\.id\)\)\}"/);
+  assert.match(page, /onclick="annulerMaTable\(this\)"/);
+});

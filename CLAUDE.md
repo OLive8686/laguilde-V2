@@ -172,6 +172,7 @@ Les joueurs peuvent ajouter jusqu'à 3 accompagnants liés à leur compte :
 - L'admin valide ou refuse depuis `admin.html`
 - Tables validées (`statut_table = "validé"`) apparaissent dans le programme
 - Email automatique au MJ via trigger `trg_email_table_statut`
+- **Annulation par le MJ** (migration 017) : bouton « Annuler la table » / « Retirer ma proposition » dans « Mes propositions » (`espace-mj.html`, `annulerMaTable`), qui appelle la fonction SQL `mj_annuler_ma_table(p_id)` (SECURITY DEFINER : vérifie que l'e-mail du jeton est celui du MJ, ou admin). Elle annule d'abord la liste d'attente puis les inscrits (les déclencheurs envoient l'e-mail d'annulation) et retire la table du programme ; le nombre de places fixé par le MJ reste souverain. Le MJ n'a toujours aucun droit direct sur `programme` ni sur les inscriptions des autres : tout passe par cette fonction.
 
 ## API — comment lire/écrire
 - **Lecture** : `APP.supabase.from('table').select(...)` (proxy REST)
