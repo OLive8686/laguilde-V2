@@ -248,6 +248,23 @@
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">&uarr;</button>
 
 <!-- Scripts : app.js (partage) puis code specifique a cette page -->
+<script>
+/* Affichage immédiat des zones de chargement.
+   Pourquoi : les sections personnelles restent cachées tant que le site ne connaît pas l'utilisateur, et il ne le
+   connaît qu'après le rafraîchissement de la session (jusqu'à ~1 s si elle a expiré). Résultat : un écran vide.
+   Si une session est mémorisée dans ce navigateur, on montre donc tout de suite les rectangles de chargement ;
+   app.supabase.js remet chaque section dans son état réel dès que l'identité est vérifiée (et un visiteur sans
+   session ne voit rien de changé). Aucun droit n'est donné ici : c'est uniquement de l'affichage. */
+(function() {
+    try {
+        if (!localStorage.getItem('melusine_session')) return;
+        ['sectionPresence', 'sectionMesJdr', 'sectionBenevoles'].forEach(function(id) {
+            var section = document.getElementById(id);
+            if (section) section.style.display = 'block';
+        });
+    } catch (e) { /* stockage bloqué : on garde le comportement habituel */ }
+})();
+</script>
 <script src="edition.js?v=5"></script>
 <script src="app.supabase.js?v=13"></script>
 <script>
