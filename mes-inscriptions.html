@@ -110,7 +110,7 @@
                 <h2 class="section-title">Mes inscriptions</h2>
                 <div class="section-sep"></div>
             </div>
-            <p class="mj-intro">Connectez-vous pour retrouver toutes vos inscriptions : tables de JDR, accompagnants, b&eacute;n&eacute;volat et propositions MJ.</p>
+            <p class="mj-intro">Connectez-vous pour retrouver toutes vos inscriptions : tables de MJ, inscriptions de joueur, accompagnants, b&eacute;n&eacute;volat et repas.</p>
             <button class="btn btn-primary" onclick="openAuthModal()">Se connecter</button>
         </div>
     </section>
@@ -131,6 +131,25 @@
             <a href="espace-mj.html" class="btn btn-small btn-gold">Proposer une table</a>
         </div>
     </div>
+
+    <!-- ============================================================= -->
+    <!-- EN PREMIER : Mes tables de MJ (si le compte a des tables)     -->
+    <!-- ============================================================= -->
+    <section class="section section-dark" id="sectionPropositionsMj" style="display:none">
+        <div class="section-inner">
+            <div class="section-header">
+                <p class="section-label">En tant que MJ</p>
+                <h2 class="section-title">Mes tables de MJ</h2>
+                <div class="section-sep"></div>
+            </div>
+            <div id="mesPropositionsGrid">
+                <div class="loading-shimmer" style="height:80px"></div>
+            </div>
+            <div style="text-align:center;margin-top:24px">
+                <a href="espace-mj.html" class="btn btn-gold">Proposer une nouvelle table</a>
+            </div>
+        </div>
+    </section>
 
     <!-- ============================================================= -->
     <!-- SECTION PRÉSENCE : Ma présence à la convention (samedi/dim)   -->
@@ -159,8 +178,8 @@
     <section class="section section-dark" id="sectionMesJdr" style="display:none">
         <div class="section-inner">
             <div class="section-header">
-                <p class="section-label">Tables de JDR</p>
-                <h2 class="section-title">Mes inscriptions</h2>
+                <p class="section-label">En tant que joueur</p>
+                <h2 class="section-title">Mes inscriptions en tant que joueur</h2>
                 <div class="section-sep"></div>
             </div>
             <div id="mesJdrGrid">
@@ -198,7 +217,7 @@
         <div class="section-inner">
             <div class="section-header">
                 <p class="section-label">B&eacute;n&eacute;volat</p>
-                <h2 class="section-title">Mes cr&eacute;neaux b&eacute;n&eacute;vole</h2>
+                <h2 class="section-title">Mes cr&eacute;neaux b&eacute;n&eacute;voles</h2>
                 <div class="section-sep"></div>
             </div>
             <div id="mesBenevolesGrid">
@@ -214,30 +233,11 @@
         <div class="section-inner">
             <div class="section-header">
                 <p class="section-label">Restauration</p>
-                <h2 class="section-title">Repas du samedi soir</h2>
+                <h2 class="section-title">Mon inscription au repas du soir</h2>
                 <div class="section-sep"></div>
             </div>
             <p data-edition-link="helloassoMeal" style="text-align:center;font-size:14px;color:var(--text-muted);margin-bottom:20px">Paiement en ligne : <a href="#" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">HelloAsso</a></p>
             <div id="mesRepasGrid"></div>
-        </div>
-    </section>
-
-    <!-- ============================================================= -->
-    <!-- SECTION 4 : Mes propositions MJ (mj/admin uniquement)         -->
-    <!-- ============================================================= -->
-    <section class="section section-dark" id="sectionPropositionsMj" style="display:none">
-        <div class="section-inner">
-            <div class="section-header">
-                <p class="section-label">Espace MJ</p>
-                <h2 class="section-title">Mes propositions de tables</h2>
-                <div class="section-sep"></div>
-            </div>
-            <div id="mesPropositionsGrid">
-                <div class="loading-shimmer" style="height:80px"></div>
-            </div>
-            <div style="text-align:center;margin-top:24px">
-                <a href="espace-mj.html" class="btn btn-gold">Proposer une nouvelle table</a>
-            </div>
         </div>
     </section>
 
@@ -266,7 +266,7 @@
 })();
 </script>
 <script src="edition.js?v=5"></script>
-<script src="app.supabase.js?v=14"></script>
+<script src="app.supabase.js?v=15"></script>
 <script>
 // =============================================================================
 // CODE SPECIFIQUE A LA PAGE "MES INSCRIPTIONS" (mes-inscriptions.html)
@@ -997,6 +997,8 @@ async function loadMesPropositionsMj(allData) {
                 + '</p>'
                 + '</div>'
                 + '<span class="badge badge-' + badgeCls + '">' + escHtml(badgeTxt) + '</span>'
+                + '<button type="button" class="btn btn-secondary" style="margin-left:12px" data-id="' + escHtml(String(p.id)) + '" data-jeu="' + escHtml(p.jeu) + '" data-creneau="' + escHtml(p.creneau) + '" data-statut="' + escHtml(p.statut_table || '') + '" onclick="annulerTableMJ(this)">'
+                + (p.statut_table === 'valid\u00e9' ? 'Annuler la table' : 'Retirer ma proposition') + '</button>'
                 + '</div>';
         }).join('');
     } catch(e) {
@@ -1004,6 +1006,9 @@ async function loadMesPropositionsMj(allData) {
         document.getElementById('mesPropositionsGrid').innerHTML = '<p style="text-align:center;color:var(--text-muted)">Erreur lors du chargement.</p>';
     }
 }
+
+// Après une annulation de table (bouton ci-dessus, fonction partagée annulerTableMJ de app.supabase.js)
+window.apresAnnulationTable = function() { return loadMesPropositionsMj(); };
 
 // ── Exports window ──────────────────────────────────────────────────────────
 // Necessaires pour les handlers onclick dans le HTML

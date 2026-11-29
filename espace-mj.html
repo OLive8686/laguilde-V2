@@ -176,7 +176,7 @@
 
 <!-- Scripts partagés puis spécifiques -->
 <script src="edition.js?v=5"></script>
-<script src="app.supabase.js?v=14"></script>
+<script src="app.supabase.js?v=15"></script>
 <script>
 (function() {
 'use strict';
@@ -384,65 +384,14 @@ async function loadMesPropositions() {
                     <span class="badge badge-${statusBadge[p.statut_table] || 'attente'}">${statusLabels[p.statut_table] || p.statut_table}</span>
                     <button type="button" class="btn btn-secondary" style="margin-left:12px"
                         data-id="${escHtml(String(p.id))}" data-jeu="${escHtml(p.jeu)}" data-creneau="${escHtml(p.creneau)}" data-statut="${escHtml(p.statut_table || '')}"
-                        onclick="annulerMaTable(this)">${p.statut_table === 'validé' ? 'Annuler la table' : 'Retirer ma proposition'}</button>
+                        onclick="annulerTableMJ(this)">${p.statut_table === 'validé' ? 'Annuler la table' : 'Retirer ma proposition'}</button>
                 </div>`).join('')}`;
     } catch(e) { /* silencieux */ }
 }
 
-/**
- * Annule une table du MJ connecté (bouton « Annuler la table » / « Retirer ma proposition »).
- * Appelle la fonction SQL mj_annuler_ma_table (migration 017) : la base vérifie elle-même que la table est bien
- * la sienne. Pour une table validée, les joueurs inscrits sont désinscrits et prévenus par e-mail : on le dit
- * AVANT de demander la confirmation. Fonctionne même quand les propositions sont fermées (se rétracter reste possible).
- * @param {HTMLElement} bouton - Le bouton cliqué (porte data-id, data-jeu, data-creneau, data-statut)
- */
-async function annulerMaTable(bouton) {
-    var id = bouton.getAttribute('data-id');
-    var jeu = bouton.getAttribute('data-jeu') || '';
-    var creneau = bouton.getAttribute('data-creneau') || '';
-    var validee = bouton.getAttribute('data-statut') === 'validé';
-    if (!id || !APP.currentUser) return;
-
-    // Combien de joueurs sont concernés ? (comptes connectés : la liste des inscrits est lisible ; en cas d'échec on demande sans le nombre)
-    var nombre = null;
-    if (validee) {
-        try {
-            var lecture = await APP.supabase.from('inscriptions_publiques').select('jeu, creneau, statut').eq('jeu', jeu).eq('creneau', creneau);
-            if (!lecture.error && lecture.data) {
-                nombre = lecture.data.filter(function(i) { return i.statut === 'inscrit' || i.statut === 'attente'; }).length;
-            }
-        } catch (e) { /* on demande confirmation sans le nombre */ }
-    }
-
-    var question = validee
-        ? 'Annuler la table « ' + jeu + ' » (' + creneau + ') ?\n\n'
-            + (nombre === null ? 'Les joueurs inscrits éventuels seront désinscrits et prévenus par e-mail.'
-                : (nombre === 0 ? 'Aucun joueur n\'est inscrit pour le moment.' : nombre + ' joueur(s) inscrit(s) ou en liste d\'attente seront désinscrits et prévenus par e-mail.'))
-            + '\n\nCette action est définitive.'
-        : 'Retirer votre proposition « ' + jeu + ' » (' + creneau + ') ?\n\nCette action est définitive.';
-    if (!window.confirm(question)) return;
-
-    bouton.disabled = true;
-    var libelle = bouton.textContent;
-    bouton.textContent = 'Annulation…';
-    try {
-        var r = await APP.supabase.rpc('mj_annuler_ma_table', { p_id: id });
-        var reponse = r && r.data;
-        if ((r && r.error) || !reponse || reponse.error || !reponse.ok) {
-            throw new Error((reponse && reponse.error) || (r && r.error && r.error.message) || 'Erreur');
-        }
-        if (window.invalidateCache) invalidateCache();
-        toast(validee && reponse.inscrits_annules > 0
-            ? 'Table annulée. ' + reponse.inscrits_annules + ' joueur(s) prévenu(s) par e-mail.'
-            : 'Table annulée.', 'success');
-        await loadMesPropositions();
-    } catch (e) {
-        bouton.disabled = false;
-        bouton.textContent = libelle;
-        toast('Annulation impossible : ' + (e.message || 'erreur inconnue') + '. Si la table devrait pouvoir être annulée, contactez un admin.', 'error');
-    }
-}
-window.annulerMaTable = annulerMaTable;
+// L'annulation d'une table (bouton ci-dessus) est faite par annulerTableMJ(), fonction partagée de app.supabase.js
+// (aussi utilisée par « Mes inscriptions ») ; après succès, elle rappelle cette page pour rafraîchir la liste.
+window.apresAnnulationTable = loadMesPropositions;
 
 // Synchronise le max de places_web avec le total de places
 function updatePlacesWeb() {

@@ -712,6 +712,62 @@ async function chargerViaDonneesPage(connecte) {
 }
 
 /**
+ * Annule une table du MJ connecté (bouton « Annuler la table » / « Retirer ma proposition », présent dans
+ * « Espace MJ » et « Mes inscriptions »). Appelle la fonction SQL mj_annuler_ma_table (migration 017) : la base
+ * vérifie elle-même que la table est bien la sienne. Pour une table validée, les joueurs inscrits sont désinscrits
+ * et prévenus par e-mail : on le dit AVANT de demander la confirmation. Fonctionne même quand les propositions sont
+ * fermées (se rétracter reste possible). Après succès, rappelle window.apresAnnulationTable (définie par la page)
+ * pour rafraîchir sa liste.
+ * @param {HTMLElement} bouton - Le bouton cliqué (porte data-id, data-jeu, data-creneau, data-statut)
+ */
+async function annulerTableMJ(bouton) {
+    var id = bouton.getAttribute('data-id');
+    var jeu = bouton.getAttribute('data-jeu') || '';
+    var creneau = bouton.getAttribute('data-creneau') || '';
+    var validee = bouton.getAttribute('data-statut') === 'validé';
+    if (!id || !currentUser) return;
+
+    // Combien de joueurs sont concernés ? (comptes connectés : la liste des inscrits est lisible ; en cas d'échec on demande sans le nombre)
+    var nombre = null;
+    if (validee) {
+        try {
+            var lecture = await supabase.from('inscriptions_publiques').select('jeu, creneau, statut').eq('jeu', jeu).eq('creneau', creneau);
+            if (!lecture.error && lecture.data) {
+                nombre = lecture.data.filter(function(i) { return i.statut === 'inscrit' || i.statut === 'attente'; }).length;
+            }
+        } catch (e) { /* on demande confirmation sans le nombre */ }
+    }
+
+    var question = validee
+        ? 'Annuler la table « ' + jeu + ' » (' + creneau + ') ?\n\n'
+            + (nombre === null ? 'Les joueurs inscrits éventuels seront désinscrits et prévenus par e-mail.'
+                : (nombre === 0 ? 'Aucun joueur n\'est inscrit pour le moment.' : nombre + ' joueur(s) inscrit(s) ou en liste d\'attente seront désinscrits et prévenus par e-mail.'))
+            + '\n\nCette action est définitive.'
+        : 'Retirer votre proposition « ' + jeu + ' » (' + creneau + ') ?\n\nCette action est définitive.';
+    if (!window.confirm(question)) return;
+
+    bouton.disabled = true;
+    var libelle = bouton.textContent;
+    bouton.textContent = 'Annulation…';
+    try {
+        var r = await supabase.rpc('mj_annuler_ma_table', { p_id: id });
+        var reponse = r && r.data;
+        if ((r && r.error) || !reponse || reponse.error || !reponse.ok) {
+            throw new Error((reponse && reponse.error) || (r && r.error && r.error.message) || 'Erreur');
+        }
+        invalidateCache();
+        toast(validee && reponse.inscrits_annules > 0
+            ? 'Table annulée. ' + reponse.inscrits_annules + ' joueur(s) prévenu(s) par e-mail.'
+            : 'Table annulée.', 'success');
+        if (typeof window.apresAnnulationTable === 'function') await window.apresAnnulationTable();
+    } catch (e) {
+        bouton.disabled = false;
+        bouton.textContent = libelle;
+        toast('Annulation impossible : ' + (e.message || 'erreur inconnue') + '. Si la table devrait pouvoir être annulée, contactez un admin.', 'error');
+    }
+}
+
+/**
  * Implémentation réelle de fetchAllData (appelée une seule fois par page).
  */
 async function _fetchAllDataImpl() {
@@ -2171,7 +2227,7 @@ async function initApp() {
 function prefetchAllPages() {
     // Attendre 1 seconde après le rendu pour ne pas concurrencer le contenu visible
     setTimeout(function() {
-        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=5', 'app.supabase.js?v=14'];
+        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=5', 'app.supabase.js?v=15'];
         var current = location.pathname.split('/').pop() || 'index.html';
         pages.forEach(function(page) {
             if (page === current) return;
@@ -2230,6 +2286,7 @@ window.fetchConfig = fetchConfig;
 window.fetchAllPublic = fetchAllPublic;
 window.readPublicCache = readPublicCache;
 window.mentionEmails = mentionEmails;
+window.annulerTableMJ = annulerTableMJ;
 window.ouvert = ouvert;
 window.ouverturesActuelles = ouverturesActuelles;
 window.CLES_OUVERTURE = CLES_OUVERTURE;
