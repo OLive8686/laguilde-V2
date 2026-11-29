@@ -6,3 +6,6 @@ captures/
 screenshots/
 shots/
 *.screenshot.png
+
+# Copies de travail temporaires de l'assistant (jamais versionnées)
+.claude/worktrees/

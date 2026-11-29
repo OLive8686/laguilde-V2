@@ -66,6 +66,10 @@ Site d'inscription pour une convention de jeu de rôle à Poitiers, organisée p
 - `TESTS.md` : Fiche de recette (version à cocher) ; `tests-melusine.csv` en est la version tableur
 - `docs/EDITION_2027_A_FAIRE.md` : Où changer chaque valeur annuelle, ce qu'il reste à fournir pour 2027, occurrences 2026 restantes, marche à suivre pour la prochaine édition
 - `migrations/010_edition_2027_config.sql` : **modèle non exécutable** (garde-fou en tête) pour mettre à jour la table `config` avec les valeurs 2027, avec son retour arrière dans `migrations/rollback/`
+- `migrations/011_purge_nominatif_2026.sql` (+ `…_nettoyage.sql`, + retour arrière) : **exécutée en production fin novembre 2026** : purge des données nominatives de l'édition 2026 (la table de bilan `purge_tmp.comptes` existe encore : nettoyage à faire plus tard) (garde les créneaux). Procédure : `docs/PURGE_2026.md`
+- `migrations/012` à `019` et `docs/MIGRATIONS.md` : **journal de toutes les migrations** (ce qu'elles font, ordre, état en production, retour arrière). Récentes : 013 places d'un créneau, 014 corps `pg_net` en JSONB (réparation des e-mails), 015/016 requête unique `get_donnees_page` (+ rôle), 017 annulation de table par son MJ, 018 gestion en direct par les admins, 019 e-mails d'annulation explicites
+- `confidentialite.html` : politique de confidentialité (liée depuis le pied de page ; contact `la-guilde@foyerduporteau.fr`, données supprimées après chaque édition)
+- `tools/faire-emails-compte.js` : fabrique les 6 modèles d'e-mails de COMPTE Supabase (`docs/emails-compte/`, procédure `docs/EMAILS_COMPTE.md`) ; `tools/faire-logo-email.js` : logo PNG des e-mails
 - `.gitignore` : exclut le fichier de prompts personnel et les dossiers de captures d'écran (aucune capture ne se commit)
 
 ## Stack technique
@@ -82,7 +86,7 @@ Node seul (18 ou plus), **aucune dépendance à installer**. Depuis la racine du
 node --test "tests/*.test.js"
 ```
 
-(Sous Node 24, `node --test tests/` sans motif échoue : garder les guillemets et le motif.) Environ 125 tests (le nombre exact s'affiche à la fin de la commande). Les principaux fichiers :
+(Sous Node 24, `node --test tests/` sans motif échoue : garder les guillemets et le motif.) Environ 190 tests (le nombre exact s'affiche à la fin de la commande). Les principaux fichiers :
 - `tests/worker-email.test.js` (29) : échappement HTML des 10 gabarits d'e-mails avec des valeurs hostiles, sujets et liens d'agenda non échappés, authentification du Worker (403 sans ou avec mauvais secret), validation, un test de bout en bout avec un faux `fetch`. Le fichier `worker-email.js` est chargé tel quel, sans export ajouté pour les tests.
 - `tests/edition.test.js` (17) : samedi/dimanche valides, libellés calculés, cohérence entre `edition.js` et le bloc `EDITION` du Worker, liens vides masqués, liens non https refusés, plus aucune date 2026 en dur dans le code.
 

@@ -48,7 +48,8 @@ Il n'y a rien à installer : le site est statique.
 | `worker-email.js` | Code du Worker d'e-mails `melusine-email` (valeurs annuelles dans son bloc `EDITION`) |
 | `tests/` | Tests automatisés Node (`worker-email.test.js`, `edition.test.js`) |
 | `docs/EDITION_2027_A_FAIRE.md` | Valeurs annuelles : où les changer, ce qu'il reste à fournir |
-| `migrations/` | Modèle de migration préparé, non exécuté (`010`, valeurs 2027 de la table `config`) |
+| `migrations/` | Migrations SQL numérotées à lancer dans le SQL Editor de Supabase, avec retour arrière dans `migrations/rollback/` ; journal complet et état en production : `docs/MIGRATIONS.md` (la `010` est un modèle non exécutable : valeurs 2027 de la table `config`) |
+| `docs/PURGE_2026.md` | Purge des données nominatives de 2026 : décision, procédure, vérifications (migration `011`, exécutée fin novembre 2026) |
 | `worker.js` | Code du Worker de maintien en éveil de Supabase |
 | `*.sql` | Base de données : données initiales, triggers, fonctions (voir `CLAUDE.md`) |
 | `CNAME` | Domaine personnalisé |
