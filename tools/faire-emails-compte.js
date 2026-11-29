@@ -66,13 +66,13 @@ function construire(m) {
 }
 
 const MODELES = [
-  { fichier: 'confirmation-inscription.html', modele: 'Confirm signup', objet: "Confirmez votre inscription — Sous l'Œil de Mélusine",
+  { fichier: 'confirmation-inscription.html', modele: 'Confirm sign up', objet: "Confirmez votre inscription — Sous l'Œil de Mélusine",
     titre: 'Confirmez votre inscription', intro: 'Bienvenue ! Pour activer votre compte, confirmez votre adresse e-mail en cliquant sur le bouton ci-dessous.',
     bouton: 'Confirmer mon adresse e-mail', pied: "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message : aucun compte ne sera activé." },
   { fichier: 'mot-de-passe-oublie.html', modele: 'Reset password', objet: "Réinitialisation de votre mot de passe — Sous l'Œil de Mélusine",
     titre: 'Réinitialisation de votre mot de passe', intro: 'Vous avez demandé à changer de mot de passe. Cliquez sur le bouton ci-dessous pour en choisir un nouveau.',
     bouton: 'Choisir un nouveau mot de passe', pied: "Si vous n'avez rien demandé, ignorez ce message : votre mot de passe actuel reste valable." },
-  { fichier: 'lien-de-connexion.html', modele: 'Magic link', objet: "Votre lien de connexion — Sous l'Œil de Mélusine",
+  { fichier: 'lien-de-connexion.html', modele: 'Magic link or OTP', objet: "Votre lien de connexion — Sous l'Œil de Mélusine",
     titre: 'Votre lien de connexion', intro: "Cliquez sur le bouton ci-dessous pour vous connecter. Ce lien ne fonctionne qu'une fois.",
     bouton: 'Me connecter', pied: "Si vous n'avez pas demandé ce lien, ignorez ce message." },
   { fichier: 'changement-adresse.html', modele: 'Change email address', objet: "Confirmez votre nouvelle adresse e-mail — Sous l'Œil de Mélusine",

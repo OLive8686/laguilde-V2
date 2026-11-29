@@ -15,14 +15,14 @@ Pour chaque modèle :
 4. Champ **Message body** (code HTML) : remplacer tout le contenu par celui du fichier (Ctrl+A puis Ctrl+V). Les fragments `{{ .ConfirmationURL }}`, `{{ .Token }}`, `{{ .Email }}` et `{{ .NewEmail }}` sont remplis automatiquement par Supabase : **ne pas les modifier**.
 5. **Save changes**.
 
-| Modèle Supabase | Fichier | Objet (Subject) |
+| Libellé EXACT dans Supabase (Authentication → Emails → Templates) | Fichier à coller | Objet (Subject) |
 |---|---|---|
-| Confirm signup | `confirmation-inscription.html` | Confirmez votre inscription — Sous l'Œil de Mélusine |
-| Reset password | `mot-de-passe-oublie.html` | Réinitialisation de votre mot de passe — Sous l'Œil de Mélusine |
-| Magic link | `lien-de-connexion.html` | Votre lien de connexion — Sous l'Œil de Mélusine |
-| Change email address | `changement-adresse.html` | Confirmez votre nouvelle adresse e-mail — Sous l'Œil de Mélusine |
-| Invite user | `invitation.html` | Vous êtes invité·e — Sous l'Œil de Mélusine |
-| Reauthentication | `reauthentification.html` | Votre code de confirmation — Sous l'Œil de Mélusine |
+| **Confirm sign up** (« Ask users to confirm their email address after signing up ») | `confirmation-inscription.html` | Confirmez votre inscription — Sous l'Œil de Mélusine |
+| **Reset password** (« Send a password reset link or code ») | `mot-de-passe-oublie.html` | Réinitialisation de votre mot de passe — Sous l'Œil de Mélusine |
+| **Magic link or OTP** (« Send a one-time sign-in link or one-time password ») | `lien-de-connexion.html` | Votre lien de connexion — Sous l'Œil de Mélusine |
+| **Change email address** (« Ask users to verify their new email address after changing it ») | `changement-adresse.html` | Confirmez votre nouvelle adresse e-mail — Sous l'Œil de Mélusine |
+| **Invite user** (« Invite someone to create an account ») | `invitation.html` | Vous êtes invité·e — Sous l'Œil de Mélusine |
+| **Reauthentication** (« Ask users to verify their identity before a sensitive operation ») | `reauthentification.html` | Votre code de confirmation — Sous l'Œil de Mélusine |
 
 **Priorité :** « Confirm signup » et « Reset password » (les deux seuls utilisés par le site aujourd'hui, à ma connaissance). Les autres peuvent suivre.
 
