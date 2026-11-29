@@ -650,6 +650,61 @@ function developperComptes(lignes, fabrique) {
 }
 
 /**
+ * Convertit la réponse de la fonction SQL get_donnees_page (migration 015) en tableau « résultats » de MÊME FORME
+ * que celui des anciennes requêtes (une entrée { data, error } par requête, dans le même ordre : 0 config,
+ * 1 programme, 2 inscriptions, 3 créneaux, 4 bénévoles, 5 restauration, 6 animations, 7 repas, puis, pour un
+ * compte connecté, 8 à 13 : mes inscriptions, accompagnants, bénévolat, propositions, repas, présences).
+ * Le reste de _fetchAllDataImpl n'a ainsi rien à changer.
+ * @param {Object} donnees - Réponse JSON de get_donnees_page
+ * @param {boolean} connecte - Le site se croit-il connecté ? (doit concorder avec la réponse)
+ * @returns {Array|null} Les résultats, ou null si la réponse est inutilisable ou incohérente (le site retombe alors
+ *   sur les anciennes requêtes : par exemple un jeton expiré vu comme « visiteur » par la base)
+ */
+function resultatsDepuisDonneesPage(donnees, connecte) {
+    if (!donnees || typeof donnees !== 'object' || donnees.connecte !== connecte) return null;
+    var cles = ['config', 'programme', 'inscriptions', 'creneaux', 'benevoles', 'restauration', 'animations', 'repas'];
+    if (connecte) cles = cles.concat(['mes_inscriptions', 'mes_accompagnants', 'mes_benevoles', 'mes_propositions', 'mes_repas', 'mes_presences']);
+    var enErreur = Array.isArray(donnees.erreurs) ? donnees.erreurs : [];
+    var resultats = [];
+    for (var i = 0; i < cles.length; i++) {
+        var lignes = donnees[cles[i]];
+        if (!Array.isArray(lignes)) return null;   // réponse incomplète : on ne devine rien
+        // Même convention que les requêtes séparées : une section illisible porte une erreur (les pages le testent)
+        resultats.push(enErreur.indexOf(cles[i]) > -1 ? { data: [], error: { message: 'Section illisible : ' + cles[i] } } : { data: lignes, error: null });
+    }
+    return resultats;
+}
+
+/**
+ * Charge toutes les données de la page en UN SEUL appel (fonction SQL get_donnees_page, migration 015).
+ * Visiteur : GET avec la clé publique dans l'URL (pas de requête préalable de sécurité). Connecté : GET avec le jeton.
+ * Sécurité : la fonction s'exécute avec les droits de l'appelant ; elle ne donne rien de plus que les requêtes séparées.
+ * @param {boolean} connecte - État de connexion vu par le site
+ * @returns {Promise<Array|null>} Les résultats au format des anciennes requêtes, ou null (fonction absente, erreur,
+ *   réponse incohérente) : l'appelant utilise alors les anciennes requêtes
+ */
+async function chargerViaDonneesPage(connecte) {
+    try {
+        var url = SUPABASE_URL + '/rest/v1/rpc/get_donnees_page';
+        var r;
+        if (!_accessToken) {
+            r = await fetch(url + '?apikey=' + encodeURIComponent(SUPABASE_ANON_KEY));
+        } else {
+            r = await fetch(url, { headers: sbHeaders() });
+            if (r.status === 401) {
+                var rafraichi = await refreshSession();
+                if (!rafraichi) return null;
+                r = await fetch(url, { headers: sbHeaders() });
+            }
+        }
+        if (!r.ok) return null;   // fonction absente (migration pas encore appliquée) ou erreur serveur
+        return resultatsDepuisDonneesPage(await r.json(), connecte);
+    } catch (e) {
+        return null;
+    }
+}
+
+/**
  * Implémentation réelle de fetchAllData (appelée une seule fois par page).
  */
 async function _fetchAllDataImpl() {
@@ -687,7 +742,9 @@ async function _fetchAllDataImpl() {
             /* 13 */ queries.push(supabase.from('presences').select('*').eq('email', currentUser.email));
         }
 
-        var results = await Promise.all(queries);
+        // Un seul appel (fonction SQL get_donnees_page) ; repli sur les requêtes séparées ci-dessus si besoin.
+        // Les « queries » ne partent qu'à leur « await » (constructeur paresseux) : en cas de succès, aucune n'est envoyée.
+        var results = (await chargerViaDonneesPage(connecte)) || (await Promise.all(queries));
 
         // Config clé/valeur
         var config = {};
@@ -2094,7 +2151,7 @@ async function initApp() {
 function prefetchAllPages() {
     // Attendre 1 seconde après le rendu pour ne pas concurrencer le contenu visible
     setTimeout(function() {
-        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=5', 'app.supabase.js?v=12'];
+        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=5', 'app.supabase.js?v=13'];
         var current = location.pathname.split('/').pop() || 'index.html';
         pages.forEach(function(page) {
             if (page === current) return;

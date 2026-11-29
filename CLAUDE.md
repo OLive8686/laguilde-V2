@@ -82,7 +82,7 @@ Node seul (18 ou plus), **aucune dépendance à installer**. Depuis la racine du
 node --test "tests/*.test.js"
 ```
 
-(Sous Node 24, `node --test tests/` sans motif échoue : garder les guillemets et le motif.) Environ 100 tests (le nombre exact s'affiche à la fin de la commande). Les principaux fichiers :
+(Sous Node 24, `node --test tests/` sans motif échoue : garder les guillemets et le motif.) Environ 125 tests (le nombre exact s'affiche à la fin de la commande). Les principaux fichiers :
 - `tests/worker-email.test.js` (29) : échappement HTML des 10 gabarits d'e-mails avec des valeurs hostiles, sujets et liens d'agenda non échappés, authentification du Worker (403 sans ou avec mauvais secret), validation, un test de bout en bout avec un faux `fetch`. Le fichier `worker-email.js` est chargé tel quel, sans export ajouté pour les tests.
 - `tests/edition.test.js` (17) : samedi/dimanche valides, libellés calculés, cohérence entre `edition.js` et le bloc `EDITION` du Worker, liens vides masqués, liens non https refusés, plus aucune date 2026 en dur dans le code.
 
@@ -124,6 +124,8 @@ node --test "tests/*.test.js"
 - Callbacks de page : `window.onPageInit`, `window.onUserLogin`, `window.onUserLogout` — définis dans le `<script>` de chaque page, appelés par `app.supabase.js`
 - Flux init : `DOMContentLoaded` → `initApp()` → `checkAuth` → `fetchRole` → `updateNav` → `onPageInit()`
 - Cache : `_allDataCache` mémoire pour éviter les double-fetch (loadTheme + onPageInit). À invalider après chaque écriture via `invalidateCache()` ou `window.invalidateCache`.
+- **Chargement des données d'une page** : `_fetchAllDataImpl` appelle d'abord la fonction SQL `get_donnees_page()` (migration 015 : UN seul appel, SECURITY INVOKER donc mêmes droits et RLS que les requêtes séparées, GET sans preflight pour un visiteur) et retombe automatiquement sur les 8 requêtes (14 pour un connecté) si la fonction est absente, en erreur ou incohérente (`chargerViaDonneesPage`, `resultatsDepuisDonneesPage`). Raison : la base répond de façon irrégulière (0,2 à 4,5 s pour la même requête) et la page attendait la plus lente des requêtes parallèles. Toute nouvelle donnée de page doit être ajoutée aux DEUX chemins (fonction SQL et requêtes de repli).
+- **E-mails** : la fonction `send_email_via_worker` (migration 014) doit passer le corps à `net.http_post` en JSONB, jamais en texte (sinon l'appel échoue et l'erreur est avalée : aucun e-mail ne part, alors que le site affiche « envoyé »). En cas de doute, lire Supabase → Logs → Postgres Logs, texte « Erreur envoi email ».
 
 ## Flux d'inscription (table)
 1. L'utilisateur se connecte (email/password, Google SSO, ou Discord SSO)
