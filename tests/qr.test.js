@@ -86,9 +86,7 @@ test('img/qr-site.svg, s\'il existe, est à jour avec le domaine du fichier CNAM
   const domaine = fs.readFileSync(path.join(racine, 'CNAME'), 'utf8').trim();
   const attendu = matrixToSvg(encodeQr(`https://${domaine}/`));
   // Git peut convertir les fins de ligne (CRLF sous Windows) : on les ignore pour comparer
-  assert.equal(fs.readFileSync(fichier, 'utf8').replace(/
-/g, '
-'), attendu, 'img/qr-site.svg est périmé : relancer node tools/faire-qr.js');
+  assert.equal(fs.readFileSync(fichier, 'utf8').replace(/\r\n/g, '\n'), attendu, 'img/qr-site.svg est périmé : relancer node tools/faire-qr.js');
 });
 
 // --- Mini-lecteur pour le test d'aller-retour (volontairement séparé de l'encodeur) ---
