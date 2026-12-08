@@ -36,17 +36,17 @@
 .chip .icon{color:var(--accent-text)}
 .hero2-cta{display:flex;flex-wrap:wrap;gap:var(--space-3)}
 .poster{position:relative;justify-self:center;width:min(100%,440px);margin:0}
-.poster img{display:block;width:100%;height:auto;aspect-ratio:960/1358;object-fit:cover;border-radius:22px;box-shadow:0 30px 90px rgb(var(--accent-rgb) / .28),var(--shadow-lg);border:1px solid rgb(var(--text-rgb) / .1)}
+.poster img{display:block;width:100%;height:auto;aspect-ratio:1200/1697;object-fit:cover;border-radius:22px;box-shadow:0 30px 90px rgb(var(--accent-rgb) / .28),var(--shadow-lg);border:1px solid rgb(var(--text-rgb) / .1)}
 .poster figcaption{margin-top:var(--space-2);font-size:12px;color:var(--text-2);text-align:right}
+/* Lien de téléchargement sous l'affiche : même largeur que l'image, deux lignes (action + format et poids) */
+.poster-download{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;max-width:none;margin-top:var(--space-3);text-align:center}
+.poster-download-info{font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--text-2)}
 
-/* Mobile : l'affiche passe en fond plein cadre, le texte repose sur un panneau opaque */
+/* Mobile : l'affiche (qui porte son propre lettrage) s'affiche entière, EN PREMIER, puis le texte. Elle ne peut plus servir de fond : un panneau de texte opaque cacherait son lettrage */
 @media(max-width:860px){
-  .hero2{padding:calc(70px + 24px) 0 40px;min-height:100vh;display:flex;align-items:flex-end}
+  .hero2{padding:calc(70px + 24px) 0 40px}
   .hero2-inner{grid-template-columns:1fr}
-  .poster{position:absolute;inset:0;z-index:0;width:100%;max-width:none;justify-self:stretch}
-  .poster img{height:100%;border-radius:0;border:0;box-shadow:none;aspect-ratio:auto;object-position:50% 20%}
-  .poster figcaption{position:absolute;right:12px;top:78px;margin:0;z-index:2;background:rgb(var(--bg-rgb) / .7);padding:2px 8px;border-radius:6px}
-  .hero2-text{position:relative;z-index:1;background:rgb(var(--bg-rgb) / .9);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px 20px;margin-top:34vh}
+  .poster{order:-1;width:min(100%,420px)}
   .hero2-title{font-size:clamp(2.1rem,10vw,3rem)}
 }
 

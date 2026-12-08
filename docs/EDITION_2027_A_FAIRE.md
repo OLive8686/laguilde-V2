@@ -32,6 +32,7 @@ Les libellés (« samedi 8 mai », « 8 & 9 mai 2027 ») sont **calculés** à p
 | Textes de bienvenue et de restauration 2027 | Table `config` (même modèle) | Idem |
 | Créneaux JDR 2027 | `espace-mj.html`, liste `creneauxJDR` (marquée `TODO(à fournir)`) | Les MJ se voient proposer les créneaux de 2026 |
 | Créneaux bénévoles 2027 | Table `creneaux_benevoles` (et `seed_data.sql` si on rejoue le seed) | La page Bénévoles affiche ceux de 2026 |
+| Affiche de l'édition suivante (les dates, horaires et la salle sont écrits **dans l'image**) | `img/affiche-2027-finale.webp` et `img/affiche-2027-haute-qualite.jpg`, fabriqués par `tools/optimiser-affiche.js` (marche à suivre : `docs/AFFICHE.md`) | L'accueil affiche l'affiche de 2027 ; elle porte donc des dates figées |
 
 ## Occurrences « 2026 » ou dates 2026 qui restent (relevé du 18/11/2026)
 
