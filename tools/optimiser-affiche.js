@@ -11,13 +11,17 @@
 // Usage :
 //   node tools/optimiser-affiche.js <image source> [<fichier de sortie>] [<largeur>] [<qualité 1-100>] [transparent]
 //
-// Le format de sortie suit l'extension (.webp ou .png). Le mot « transparent » en dernier argument
+// Le format de sortie suit l'extension (.webp, .png ou .jpg). Le mot « transparent » en dernier argument
 // conserve la transparence de l'image (logos) ; sans lui, le fond est opaque.
 // Exemple (valeurs par défaut) :
 //   node tools/optimiser-affiche.js docs/AfficheSOM27_base.jpeg img/affiche-2027.webp 960 80
 //
-// Contrôle de poids : le script prévient si le fichier dépasse 150 Ko (limite fixée pour
-// ne pas alourdir la page d'accueil). Baisser la qualité ou la largeur si besoin.
+// Fichier à télécharger en pleine résolution (JPEG, largeur = celle de la source) :
+//   node tools/optimiser-affiche.js <source> img/affiche-2027-haute-qualite.jpg 4961 95
+//
+// Contrôle de poids : pour un WebP, le script prévient si le fichier dépasse 250 Ko (limite fixée
+// pour ne pas alourdir la page d'accueil). Baisser la qualité ou la largeur si besoin. Pas de
+// contrôle pour les JPEG/PNG : ce sont des fichiers à télécharger, pas à afficher.
 // =============================================================================
 
 const { spawn } = require('node:child_process');
@@ -27,7 +31,7 @@ const os = require('node:os');
 
 const [, , source, sortie = 'img/affiche-2027.webp', largeurArg = '960', qualiteArg = '80', optionTransparence] = process.argv;
 const transparent = optionTransparence === 'transparent';
-const formatSortie = /.png$/i.test(sortie) ? 'png' : 'webp';
+const formatSortie = /\.png$/i.test(sortie) ? 'png' : /\.jpe?g$/i.test(sortie) ? 'jpeg' : 'webp';
 if (!source) {
   console.error('Usage : node tools/optimiser-affiche.js <image source> [<sortie>] [<largeur>] [<qualité>]');
   process.exit(1);
@@ -93,7 +97,7 @@ async function main() {
   fs.writeFileSync(sortie, Buffer.from(r.result.data, 'base64'));
   const taille = fs.statSync(sortie).size;
   console.log(sortie + ' : ' + largeur + 'x' + hauteur + ' px, ' + Math.round(taille / 1024) + ' Ko (source ' + dims.w + 'x' + dims.h + ', ' + Math.round(octets.length / 1024) + ' Ko)');
-  if (taille > 150 * 1024) console.warn('ATTENTION : plus de 150 Ko. Baisser la qualité ou la largeur.');
+  if (formatSortie === 'webp' && taille > 250 * 1024) console.warn('ATTENTION : plus de 250 Ko. Baisser la qualité ou la largeur.');
   ws.close();
 }
 

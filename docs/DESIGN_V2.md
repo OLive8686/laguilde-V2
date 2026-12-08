@@ -10,7 +10,8 @@ Direction retenue : **A « Affiche » pour l'accueil, B « Éditorial » pour le
 | `index.html` (ex-`accueil-2027.html`) | Nouvel accueil, **en production depuis le 28/11/2026** : héros (titre, date, lieu, deux boutons) + affiche, trois actions (jouer, animer, aider), présentation, La Guilde |
 | `programme.html` | Filtre « Tous / Samedi / Dimanche » puis créneaux, titres de jour et de créneau, liseré de couleur et jauge par table, description repliée avec « Lire la suite ». Les actions d'inscription sont **inchangées** |
 | `infos.html` | Icônes SVG au trait à la place des emoji, cartes alignées à gauche |
-| `img/affiche-2027.webp` | Affiche allégée (voir `docs/AFFICHE.md`) |
+| `img/affiche-2027-finale.webp` | Affiche finale avec lettrage, version web (voir `docs/AFFICHE.md`) |
+| `img/affiche-2027-haute-qualite.jpg` | Fichier à télécharger, lien sous l'affiche de l'accueil |
 
 Contrôles faits : contraste AA mesuré dans Chrome sur les trois pages en sombre et en clair, aucun débordement horizontal à 360 px, filtres du programme testés avec de vrais clics (29 tables = 22 samedi + 7 dimanche).
 
