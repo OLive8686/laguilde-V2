@@ -70,6 +70,7 @@ Site d'inscription pour une convention de jeu de rôle à Poitiers, organisée p
 - `migrations/012` à `019` et `docs/MIGRATIONS.md` : **journal de toutes les migrations** (ce qu'elles font, ordre, état en production, retour arrière). Récentes : 013 places d'un créneau, 014 corps `pg_net` en JSONB (réparation des e-mails), 015/016 requête unique `get_donnees_page` (+ rôle), 017 annulation de table par son MJ, 018 gestion en direct par les admins, 019 e-mails d'annulation explicites
 - `confidentialite.html` : politique de confidentialité (liée depuis le pied de page ; contact `la-guilde@foyerduporteau.fr`, données supprimées après chaque édition)
 - `tools/faire-emails-compte.js` : fabrique les 6 modèles d'e-mails de COMPTE Supabase (`docs/emails-compte/`, procédure `docs/EMAILS_COMPTE.md`) ; `tools/faire-logo-email.js` : logo PNG des e-mails
+- `tools/faire-qr.js` : fabrique `img/qr-site.svg`, QR code vectoriel du site (adresse lue dans `CNAME`, ou passée en argument pour une page précise), encodeur écrit sans dépendance, niveau de correction M, testé par `tests/qr.test.js`. À scanner au téléphone avant toute impression
 - `.gitignore` : exclut le fichier de prompts personnel et les dossiers de captures d'écran (aucune capture ne se commit)
 
 ## Stack technique
