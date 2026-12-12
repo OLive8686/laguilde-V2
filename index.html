@@ -143,7 +143,7 @@
             <p class="v2-eyebrow">L'événement</p>
             <h2 class="v2-h2" id="evenement">Une convention de jeu de rôle, à Poitiers</h2>
             <p class="v2-lead">Sous l'Œil de Mélusine est organisée par La Guilde, section jeu de rôle de l'association du Foyer du Porteau. Que vous soyez joueur·euse aguerri·e ou curieux·euse de découvrir le JDR, vous êtes les bienvenu·es !</p>
-            <a class="btn btn-ghost btn-lg" href="infos.html">Lieu, dates et restauration <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn-ghost btn-lg" href="infos.html"><span id="libelleLienInfos">Lieu et dates</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
         <div class="guilde-card">
             <img class="guilde-logo" src="img/logo-guilde-192.webp" width="96" height="91" alt="Logo de La Guilde — Poitiers" loading="lazy">
@@ -160,8 +160,8 @@
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">↑</button>
 
 <!-- Scripts : edition.js (valeurs de l'édition), app.supabase.js (partagé), puis le script des cartes « Participer » de l'accueil -->
-<script src="edition.js?v=5"></script>
-<script src="app.supabase.js?v=15"></script>
+<script src="edition.js?v=6"></script>
+<script src="app.supabase.js?v=16"></script>
 <script>
 // Cartes « Participer » : le texte suit les interrupteurs d'ouverture (table config, panneau Admin → Ouvertures).
 function mettreAJourCartes() {
@@ -177,6 +177,8 @@ function mettreAJourCartes() {
         ? "Rejoignez l'équipe de bénévoles et choisissez vos créneaux."
         : 'Les inscriptions des bénévoles sont momentanément fermées.');
     ecrire('goBenevoles', ouvert('benevoles') ? 'Devenir bénévole' : 'Voir les créneaux');
+    // Le bouton vers la page Infos ne cite la restauration que tant que cette section est affichée (panneau Admin → Affichage)
+    ecrire('libelleLienInfos', estAffiche('restauration') ? 'Lieu, dates et restauration' : 'Lieu et dates');
 }
 
 window.onPageInit = async function() {

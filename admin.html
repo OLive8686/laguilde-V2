@@ -144,8 +144,8 @@
 <footer class="footer"><div class="footer-inner"><a class="footer-guilde" href="https://www.laguilde-poitiers.com/" target="_blank" rel="noopener"><img class="guilde-logo" src="img/logo-guilde-192.webp" width="72" height="68" alt="La Guilde — Poitiers" loading="lazy"></a><div><div class="footer-brand">Sous l'Œil de Mélusine</div><div class="footer-sub">Organisé par La Guilde · <span data-edition="venueDot"></span> · <a href="confidentialite.html" style="color:inherit;text-decoration:underline">Confidentialité</a></div></div><div class="footer-right" data-edition="range"></div></div></footer>
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">↑</button>
 
-<script src="edition.js?v=5"></script>
-<script src="app.supabase.js?v=15"></script>
+<script src="edition.js?v=6"></script>
+<script src="app.supabase.js?v=16"></script>
 <script>
 (function() {
 'use strict';
@@ -375,12 +375,14 @@ function renderAdminPanel(data) {
         </table></div>
 
         <div id="adminOuvertures"></div>
+        <div id="adminAffichages"></div>
         <div id="adminPropositions"></div>
         <div id="adminRoles"></div>`;
 
     loadOuverturesAdmin();
     loadPropositionsAdmin();
     loadRolesAdmin();
+    loadAffichagesAdmin();
 }
 
 // ── Ouvertures : interrupteurs d'inscription ─────────────────────────────────────────
@@ -452,6 +454,83 @@ window.changerOuverture = async function(nom, ouvrir) {
         if (window.invalidateCache) invalidateCache();
         toast(ligne.libelle + ' : ' + (ouvrir ? 'ouvert' : 'fermé'), 'success');
         loadOuverturesAdmin();
+        loadAffichagesAdmin();   // l'avertissement « repas ouvert / restauration masquée » dépend de cet état
+    } catch(e) { toast(e.message || 'Modification impossible', 'error'); }
+};
+
+// ── Affichage : masquer ou afficher une partie du site ───────────────────────────────────
+// Chaque interrupteur est une ligne « affichage_* » de la table config (migration 022) : oui = visible, non = masqué.
+// Écriture réservée aux admins par la base (règle config_admin_all). C'est un masquage d'AFFICHAGE : le contenu
+// reste lisible dans la base pour quelqu'un qui interrogerait l'API directement.
+var LIBELLES_AFFICHAGE = [
+    { nom: 'restauration', libelle: 'Section Restauration de la page Infos', detail: 'menu, prix et repas du soir' }
+];
+
+/**
+ * Affiche le bloc « Affichage » avec l'état réel lu dans la base (pas une valeur en mémoire).
+ * Avertit si l'inscription au repas est ouverte alors que la section Restauration est masquée (personne ne
+ * pourrait s'inscrire depuis la page Infos).
+ */
+async function loadAffichagesAdmin() {
+    var container = document.getElementById('adminAffichages');
+    if (!container) return;
+    try {
+        var cles = LIBELLES_AFFICHAGE.map(function(a) { return CLES_AFFICHAGE[a.nom]; });
+        var { data, error } = await APP.supabase.from('config').select('cle, valeur').in('cle', cles.concat([CLES_OUVERTURE.repas]));
+        if (error) throw error;
+        var etat = {};
+        (data || []).forEach(function(r) { etat[r.cle] = String(r.valeur || '').trim().toLowerCase() === 'oui'; });
+        var absentes = cles.filter(function(c) { return !(c in etat); });
+        var cleRestauration = CLES_AFFICHAGE.restauration;
+        var repasOuvertMaisMasque = (cleRestauration in etat) && !etat[cleRestauration] && !!etat[CLES_OUVERTURE.repas];
+
+        container.innerHTML =
+            '<h3 class="admin-subtitle" style="margin-top:32px">Affichage</h3>' +
+            '<p class="mi-sub" style="margin-bottom:16px">Masquer ou afficher une partie du site pour les visiteurs. Le changement s\'applique au prochain chargement des pages.</p>' +
+            (absentes.length
+                ? '<p class="mi-sub" style="color:var(--danger);margin-bottom:16px">Interrupteurs absents de la base : appliquer la migration 022 avant de les utiliser.</p>'
+                : '') +
+            (repasOuvertMaisMasque
+                ? '<p class="mi-sub" style="color:var(--danger);margin-bottom:16px">Attention : l\'inscription au repas est ouverte, mais la section Restauration est masquée : personne ne peut s\'inscrire depuis la page Infos. Affichez la section ou fermez l\'inscription au repas.</p>'
+                : '') +
+            LIBELLES_AFFICHAGE.map(function(a) {
+                var cle = CLES_AFFICHAGE[a.nom];
+                var visible = !!etat[cle];
+                var manque = !(cle in etat);
+                return '<div class="mes-inscriptions accompagnant-card">' +
+                    '<div class="mi-info"><h4>' + escHtml(a.libelle) + '</h4>' +
+                    '<p>' + escHtml(a.detail) + ' &middot; <span class="badge badge-' + (visible ? 'dispo' : 'attente') + '">' + (manque ? 'Non configuré' : visible ? 'Visible' : 'Masquée') + '</span></p></div>' +
+                    '<div>' + (manque ? '' :
+                        '<button class="btn btn-small ' + (visible ? 'btn-red' : 'btn-green') + '" onclick="changerAffichage(\'' + a.nom + '\', ' + (visible ? 'false' : 'true') + ')">' +
+                        (visible ? 'Masquer' : 'Afficher') + '</button>') + '</div>' +
+                    '</div>';
+            }).join('');
+    } catch(e) {
+        container.innerHTML = '<h3 class="admin-subtitle" style="margin-top:32px">Affichage</h3><p class="mi-sub">Lecture impossible pour le moment.</p>';
+    }
+}
+
+/**
+ * Affiche ou masque une partie du site après confirmation, puis réaffiche le bloc.
+ * @param {string} nom - 'restauration'
+ * @param {boolean} afficher - true pour afficher, false pour masquer
+ */
+window.changerAffichage = async function(nom, afficher) {
+    var ligne = LIBELLES_AFFICHAGE.filter(function(a) { return a.nom === nom; })[0];
+    if (!ligne) return;
+    var question = (afficher ? 'Afficher' : 'Masquer') + ' « ' + ligne.libelle + ' » aux visiteurs ?';
+    if (!confirm(question)) return;
+    try {
+        var { data, error } = await APP.supabase.from('config')
+            .update({ valeur: afficher ? 'oui' : 'non' })
+            .eq('cle', CLES_AFFICHAGE[nom]);
+        if (error) throw error;
+        // Aucune ligne modifiée : interrupteur absent (migration 022 non appliquée) ou écriture refusée (session expirée,
+        // compte non admin). La base ne dit pas lequel : le message cite les deux.
+        if (!data || data.length === 0) throw new Error('Modification non enregistrée : interrupteur absent (migration 022 appliquée ?) ou écriture refusée (session admin valide ?).');
+        if (window.invalidateCache) invalidateCache();
+        toast(ligne.libelle + ' : ' + (afficher ? 'affichée' : 'masquée'), 'success');
+        loadAffichagesAdmin();
     } catch(e) { toast(e.message || 'Modification impossible', 'error'); }
 };
 

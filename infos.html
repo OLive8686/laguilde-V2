@@ -136,7 +136,8 @@
     </section>
 
     <!-- RESTAURATION -->
-    <section class="section section-dark" id="restauration">
+    <!-- Masquée par défaut : elle n'apparaît qu'une fois l'interrupteur « affichage_restauration » lu (panneau Admin → Affichage). Ainsi les prix ne s'affichent jamais un instant avant d'être cachés. -->
+    <section class="section section-dark" id="restauration" style="display:none">
         <div class="section-inner">
             <div class="section-header animate-on-scroll">
                 <p class="section-label">Se restaurer</p>
@@ -203,8 +204,8 @@
 <button class="scroll-top" id="scrollTop" aria-label="Retour en haut">↑</button>
 
 <!-- Scripts : app.js (partagé) puis code spécifique à la page Infos -->
-<script src="edition.js?v=5"></script>
-<script src="app.supabase.js?v=15"></script>
+<script src="edition.js?v=6"></script>
+<script src="app.supabase.js?v=16"></script>
 <script>
 // =============================================================================
 // CODE SPÉCIFIQUE À LA PAGE INFOS (infos.html)
@@ -231,20 +232,36 @@ window.onPageInit = async function() {
     var allData = await fetchAllPublic();
     if (allData) {
         renderConfig(allData.config || null);
-        renderRestauration(allData.restauration || null);
+        // Section Restauration : menu, prix et repas ne sont même pas écrits dans la page quand elle est masquée
+        var restaurationVisible = afficherSectionRestauration();
+        if (restaurationVisible) renderRestauration(allData.restauration || null);
         renderAnimations(allData.animations || null);
-        renderRepas(allData);
+        if (restaurationVisible) renderRepas(allData);
         // Le libellé du lien ne promet une inscription que lorsque les inscriptions aux tables sont ouvertes
         var lienProgramme = document.getElementById('lienProgrammeInfos');
         if (lienProgramme && ouvert('inscriptionsTables')) lienProgramme.textContent = "Voir le programme et s'inscrire";
     } else {
         // Fallback : appels séparés si le groupé échoue
         var results = await Promise.all([fetchConfig(), fetchSheetData('restauration'), fetchSheetData('animations')]);
+        appliquerAffichages(results[0]);   // ce chemin n'est pas passé par le chargement groupé : on lit l'interrupteur ici
         renderConfig(results[0]);
-        renderRestauration(results[1]);
+        if (afficherSectionRestauration()) renderRestauration(results[1]);
         renderAnimations(results[2]);
     }
 };
+
+// ── Interrupteur d'affichage de la section Restauration ─────────────────────
+
+/**
+ * Montre la section Restauration si l'interrupteur « affichage_restauration » le permet (panneau Admin →
+ * Affichage), sinon la laisse masquée.
+ * @returns {boolean} true si la section est visible (à ce moment-là seulement on y écrit le menu et le repas)
+ */
+function afficherSectionRestauration() {
+    var visible = estAffiche('restauration');
+    document.getElementById('restauration').style.display = visible ? '' : 'none';
+    return visible;
+}
 
 // ── Affichage de la configuration (bienvenue, lieu, dates, tarif) ───────────
 
@@ -294,7 +311,7 @@ function renderConfig(c) {
     }
 
     // Intro de la section restauration
-    if (c.restauration_intro) {
+    if (c.restauration_intro && estAffiche('restauration')) {   // masquée : le texte (qui peut citer des prix) n'est pas écrit dans la page
         document.getElementById('restaurationIntro').innerHTML = escHtmlSafe(c.restauration_intro).replace(/\n/g, '<br>');
     }
 }

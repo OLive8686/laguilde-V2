@@ -67,6 +67,15 @@
       repas: false
     },
 
+    // Ce qui est AFFICHÉ ou MASQUÉ sur le site : VALEURS PAR DÉFAUT, utilisées tant que la base n'a pas la
+    // ligne de configuration correspondante (migration 022). Ensuite c'est la table « config » qui décide
+    // (clés affichage_*), et un admin bascule l'interrupteur depuis le panneau Admin (bloc « Affichage »),
+    // sans republier le site. true = visible, false = masqué.
+    //   restauration : section « Restauration » de la page Infos (menu, prix, repas du soir)
+    affichages: {
+      restauration: true
+    },
+
     // Préfixe des clés localStorage de l'outil du jour J (melusine-convention-2026.html).
     // Le changer à chaque édition évite de relire les pointages de l'année précédente.
     storagePrefix: 'm27'
