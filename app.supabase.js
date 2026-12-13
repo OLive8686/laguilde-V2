@@ -815,6 +815,7 @@ async function _fetchAllDataImpl() {
             if (row.cle) config[row.cle.trim()] = (row.valeur || '').trim();
         });
         appliquerOuvertures(config);   // interrupteurs d'ouverture (clés ouverture_*)
+        appliquerAffichages(config);   // interrupteurs d'affichage (clés affichage_*)
 
         // Compteur repas
         var repasAll = results[7].data || [];
@@ -988,6 +989,7 @@ function readPublicCache() {
         var brut = JSON.parse(localStorage.getItem(CLE_CACHE_PUBLIC) || 'null');
         if (!brut || !brut.d || Date.now() - brut.t > DUREE_MAX_CACHE_PUBLIC) return null;
         appliquerOuvertures(brut.d.config);   // la copie garde aussi l'état des interrupteurs
+        appliquerAffichages(brut.d.config);
         return brut.d;
     } catch(e) { return null; }
 }
@@ -2067,6 +2069,44 @@ function ouverturesActuelles() {
     return etat;
 }
 
+// ── Interrupteurs d'affichage (masquer ou afficher une partie du site) ───────────────────────────
+// Source : lignes « affichage_* » de la table config (migration 022), modifiables par un admin depuis le
+// panneau Admin (bloc « Affichage »). Même principe que les ouvertures ci-dessus, mais ici on n'ouvre pas
+// d'inscriptions : on cache ou on montre un contenu. Valeur « oui » = visible ; autre valeur = masqué.
+// Ligne absente (migration 022 pas encore appliquée) : les valeurs par défaut de edition.js s'appliquent
+// (visible, comme avant). LIMITE : c'est un masquage d'AFFICHAGE ; les données restent lisibles dans la base.
+var CLES_AFFICHAGE = {
+    restauration: 'affichage_restauration'
+};
+var _affichagesBase = null;   // { nom: true/false } lu dans config
+
+/** Mémorise les interrupteurs d'affichage présents dans l'objet de configuration (clé → valeur). */
+function appliquerAffichages(config) {
+    if (!config) return;
+    var etat = {};
+    var trouves = 0;
+    Object.keys(CLES_AFFICHAGE).forEach(function(nom) {
+        var cle = CLES_AFFICHAGE[nom];
+        if (Object.prototype.hasOwnProperty.call(config, cle)) {
+            etat[nom] = String(config[cle]).trim().toLowerCase() === 'oui';
+            trouves++;
+        }
+    });
+    // Lecture vide ou échouée : on GARDE l'état déjà connu (même précaution que pour les ouvertures)
+    if (trouves > 0) _affichagesBase = etat;
+}
+
+/**
+ * Dit si une partie du site doit être affichée.
+ * @param {string} nom - 'restauration'
+ * @returns {boolean} true = visible. Sans ligne en base : valeur de edition.js, et visible si elle manque aussi.
+ */
+function estAffiche(nom) {
+    if (_affichagesBase && Object.prototype.hasOwnProperty.call(_affichagesBase, nom)) return _affichagesBase[nom];
+    var defauts = (window.EDITION && window.EDITION.affichages) || {};
+    return defauts[nom] !== false;
+}
+
 // Pages dont l'accès dépend du rôle : elles doivent connaître le rôle RÉEL avant de s'initialiser.
 var PAGES_SELON_ROLE = ['admin.html', 'espace-mj.html', 'mes-inscriptions.html'];
 
@@ -2227,7 +2267,7 @@ async function initApp() {
 function prefetchAllPages() {
     // Attendre 1 seconde après le rendu pour ne pas concurrencer le contenu visible
     setTimeout(function() {
-        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=5', 'app.supabase.js?v=15'];
+        var pages = ['index.html', 'programme.html', 'infos.html', 'benevoles.html', 'mes-inscriptions.html', 'espace-mj.html', 'aide.html', 'styles.css?v=5', 'edition.js?v=6', 'app.supabase.js?v=16'];
         var current = location.pathname.split('/').pop() || 'index.html';
         pages.forEach(function(page) {
             if (page === current) return;
@@ -2289,6 +2329,9 @@ window.mentionEmails = mentionEmails;
 window.annulerTableMJ = annulerTableMJ;
 window.ouvert = ouvert;
 window.ouverturesActuelles = ouverturesActuelles;
+window.estAffiche = estAffiche;
+window.appliquerAffichages = appliquerAffichages;
+window.CLES_AFFICHAGE = CLES_AFFICHAGE;
 window.CLES_OUVERTURE = CLES_OUVERTURE;
 window.versCachePublic = versCachePublic;
 window.fetchAllData = fetchAllData;

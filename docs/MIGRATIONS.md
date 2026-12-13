@@ -28,6 +28,7 @@ Toutes les migrations se lancent à la main dans **Supabase → SQL Editor** (un
 | 019 | E-mails d'annulation explicites (table annulée / annulée par l'organisation) | oui — **Worker déployé avant** | `tests/019_*` |
 | 020 | Durcissement : `search_path` figé sur 13 fonctions SECURITY DEFINER (dont le déclencheur d'e-mails redéfini par la 019) | **non** (préparée, optionnelle) | `tests/020_*` |
 | 021 | Défense en profondeur : retire à `anon` (visiteur) INSERT/UPDATE/DELETE sur les 12 tables ; la RLS reste en place | **non** (préparée) | `tests/021_*` (aucune ligne attendue) |
+| 022 | Interrupteur d'affichage de la section Restauration (ligne `affichage_restauration` de `config`, posée à « non » = masquée ; panneau Admin → Affichage) | **non** (préparée) | `tests/022_*` (2 lignes attendues) et `tests/migration-022.test.js` |
 
 ## Règles à retenir
 - **Une migration par sujet, avec retour arrière**, jamais de SQL lancé « à l'arrière » sans fichier.
